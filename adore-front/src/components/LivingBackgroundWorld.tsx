@@ -24,21 +24,27 @@ export default function LivingBackgroundWorld({ heroRef }: LivingBackgroundWorld
   );
 
   // Vertical scroll speed offsets
-  const scrollSky = useTransform(scrollYProgress, [0, 1], [0, 50]);
-  const scrollFarMountainsY = useTransform(scrollYProgress, [0, 1], [0, 95]);
-  const scrollMidMountainsY = useTransform(scrollYProgress, [0, 1], [0, 185]);
-  const scrollCloudsY = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const scrollTreeAndCouple = useTransform(scrollYProgress, [0, 1], [0, 240]);
-  const scrollLeaves = useTransform(scrollYProgress, [0, 1], [0, 340]);
+  const scrollSky = useTransform(scrollYProgress, [0, 1], [0, 40]);
 
-  // Horizontal scroll drifts (Opposing cross-drifts creating unmistakable stereoscopic depth)
+  // Sun Parallax: Sinks quickly down into the horizon as you scroll!
+  const scrollSunY = useTransform(scrollYProgress, [0, 1], [0, 380]);
+  const scrollSunScale = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
+  const scrollSunOpacity = useTransform(scrollYProgress, [0, 0.82, 1], [1, 0.9, 0.35]);
+
+  const scrollFarMountainsY = useTransform(scrollYProgress, [0, 1], [0, 95]);
+  const scrollMidMountainsY = useTransform(scrollYProgress, [0, 1], [0, 175]);
+  const scrollCloudsY = useTransform(scrollYProgress, [0, 1], [0, 260]);
+  const scrollTreeAndCouple = useTransform(scrollYProgress, [0, 1], [0, 240]);
+  const scrollLeaves = useTransform(scrollYProgress, [0, 1], [0, 320]);
+
+  // Horizontal scroll drifts (Opposing cross-drifts creating stereoscopic depth)
   const scrollFarMountainsX = useTransform(scrollYProgress, [0, 1], [0, 60]);
   const scrollMidMountainsX = useTransform(scrollYProgress, [0, 1], [0, -75]);
 
-  // Horizontal Cloud Glides on Scroll (as requested by user)
-  const scrollCloudLeftX = useTransform(scrollYProgress, [0, 1], [0, -210]);
-  const scrollCloudMidX = useTransform(scrollYProgress, [0, 1], [0, 170]);
-  const scrollCloudRightX = useTransform(scrollYProgress, [0, 1], [0, -110]);
+  // Substantially amplified horizontal cloud glides on scroll
+  const scrollCloudLeftX = useTransform(scrollYProgress, [0, 1], [0, -520]);
+  const scrollCloudMidX = useTransform(scrollYProgress, [0, 1], [0, 480]);
+  const scrollCloudRightX = useTransform(scrollYProgress, [0, 1], [0, -360]);
 
   // Scene Opacity soft boundary
   const sceneOpacity = useTransform(scrollYProgress, [0, 0.88, 1], [1, 0.95, 0]);
@@ -51,9 +57,12 @@ export default function LivingBackgroundWorld({ heroRef }: LivingBackgroundWorld
   const smoothMouseX = useSpring(mouseX, springConfig);
   const smoothMouseY = useSpring(mouseY, springConfig);
 
-  // Depth-separated mouse displacements (amplified for undeniable depth)
+  // Depth-separated mouse displacements
   const skyMouseX = useTransform(smoothMouseX, [-1, 1], [-10, 10]);
   const skyMouseY = useTransform(smoothMouseY, [-1, 1], [-7, 7]);
+
+  const sunMouseX = useTransform(smoothMouseX, [-1, 1], [-20, 20]);
+  const sunMouseY = useTransform(smoothMouseY, [-1, 1], [-14, 14]);
 
   const farMountainMouseX = useTransform(smoothMouseX, [-1, 1], [-22, 22]);
   const farMountainMouseY = useTransform(smoothMouseY, [-1, 1], [-14, 14]);
@@ -61,8 +70,8 @@ export default function LivingBackgroundWorld({ heroRef }: LivingBackgroundWorld
   const midMountainMouseX = useTransform(smoothMouseX, [-1, 1], [-44, 44]);
   const midMountainMouseY = useTransform(smoothMouseY, [-1, 1], [-26, 26]);
 
-  const cloudsMouseX = useTransform(smoothMouseX, [-1, 1], [-65, 65]);
-  const cloudsMouseY = useTransform(smoothMouseY, [-1, 1], [-35, 35]);
+  const cloudsMouseX = useTransform(smoothMouseX, [-1, 1], [-90, 90]);
+  const cloudsMouseY = useTransform(smoothMouseY, [-1, 1], [-45, 45]);
 
   const treeMouseX = useTransform(smoothMouseX, [-1, 1], [-30, 30]);
   const treeMouseY = useTransform(smoothMouseY, [-1, 1], [-20, 20]);
@@ -89,7 +98,7 @@ export default function LivingBackgroundWorld({ heroRef }: LivingBackgroundWorld
       className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden"
     >
       {/* ============================================================== */}
-      {/* LAYER 1: DEEP SKY, CREPUSCULAR RAYS & GLOWING SUN DISC         */}
+      {/* LAYER 1: DEEP SKY & RAPIDLY SINKING SUNSET SYSTEM              */}
       {/* ============================================================== */}
       <motion.div
         style={{
@@ -99,7 +108,15 @@ export default function LivingBackgroundWorld({ heroRef }: LivingBackgroundWorld
         }}
         className="absolute inset-0 pointer-events-none"
       >
-        <SunsetAtmosphere />
+        <SunsetAtmosphere
+          sunStyle={{
+            x: sunMouseX,
+            y: sunMouseY,
+            translateY: scrollSunY,
+            scale: scrollSunScale,
+            opacity: scrollSunOpacity,
+          }}
+        />
       </motion.div>
 
       {/* ============================================================== */}
@@ -128,8 +145,8 @@ export default function LivingBackgroundWorld({ heroRef }: LivingBackgroundWorld
       />
 
       {/* ============================================================== */}
-      {/* LAYER 3: LOW DRIFTING CLOUDS (Glides Horizontally on Scroll)   */}
-      {/* Left cloud sweeps across -210px, mid cloud drifts +170px       */}
+      {/* LAYER 3: LOW DRIFTING CLOUDS (Dynamic horizontal sweep)        */}
+      {/* Left cloud sweeps across -520px, mid cloud sweeps +480px       */}
       {/* ============================================================== */}
       <motion.div
         style={{
@@ -176,4 +193,3 @@ export default function LivingBackgroundWorld({ heroRef }: LivingBackgroundWorld
     </motion.div>
   );
 }
-

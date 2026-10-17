@@ -16,20 +16,20 @@ export default function LowDriftingClouds({
   return (
     <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
       {/* ============================================================== */}
-      {/* CLOUD BANK 1: Left Horizon (Behind the Headline & CTA)         */}
-      {/* Outer div: Driven horizontally by scroll (-220px on scroll)    */}
-      {/* Inner div: Continuous organic floating breeze loop             */}
+      {/* CLOUD BANK 1: Left Horizon (Behind Headline & Left Landscape)  */}
+      {/* Outer div: Driven horizontally on scroll (-520px)              */}
+      {/* Inner div: Continuous lively ambient breeze drift              */}
       {/* ============================================================== */}
       <motion.div
         style={{ x: scrollXLeft }}
-        className="absolute left-[-5%] sm:left-[0%] bottom-[30%] sm:bottom-[34%] w-[680px] sm:w-[850px] h-[150px] sm:h-[195px] opacity-50"
+        className="absolute left-[-5%] sm:left-[0%] bottom-[30%] sm:bottom-[34%] w-[680px] sm:w-[850px] h-[150px] sm:h-[195px] opacity-55"
       >
         <motion.div
           animate={{
-            x: [-28, 28, -28],
-            y: [-5, 5, -5],
+            x: [-60, 60, -60],
+            y: [-10, 10, -10],
           }}
-          transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
           className="w-full h-full"
         >
           <svg
@@ -59,19 +59,20 @@ export default function LowDriftingClouds({
       </motion.div>
 
       {/* ============================================================== */}
-      {/* CLOUD BANK 2: Central Valley Cloud (Bridging Left & Right)     */}
-      {/* Outer div: Driven horizontally by scroll (+180px on scroll)    */}
+      {/* CLOUD BANK 2: Central Valley Cloud (Bridging Across Mountains) */}
+      {/* Outer div: Driven horizontally on scroll (+480px)              */}
+      {/* Inner div: Continuous lively ambient breeze drift              */}
       {/* ============================================================== */}
       <motion.div
         style={{ x: scrollXMid }}
-        className="absolute left-[30%] sm:left-[35%] bottom-[22%] sm:bottom-[26%] w-[740px] sm:w-[940px] h-[150px] sm:h-[190px] opacity-75"
+        className="absolute left-[26%] sm:left-[32%] bottom-[22%] sm:bottom-[26%] w-[760px] sm:w-[980px] h-[160px] sm:h-[205px] opacity-75"
       >
         <motion.div
           animate={{
-            x: [24, -24, 24],
-            y: [4, -4, 4],
+            x: [75, -75, 75],
+            y: [12, -12, 12],
           }}
-          transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
           className="w-full h-full"
         >
           <svg
@@ -102,18 +103,19 @@ export default function LowDriftingClouds({
 
       {/* ============================================================== */}
       {/* CLOUD BANK 3: Sunset Horizon Whisps (Low near the golden sun)  */}
-      {/* Outer div: Driven horizontally by scroll (-120px on scroll)    */}
+      {/* Outer div: Driven horizontally on scroll (-360px)              */}
+      {/* Inner div: Continuous lively ambient breeze drift              */}
       {/* ============================================================== */}
       <motion.div
         style={{ x: scrollXRight }}
-        className="absolute right-[-4%] sm:right-[5%] bottom-[16%] sm:bottom-[18%] w-[580px] sm:w-[720px] h-[130px] sm:h-[170px] opacity-70"
+        className="absolute right-[-4%] sm:right-[4%] bottom-[16%] sm:bottom-[18%] w-[600px] sm:w-[760px] h-[140px] sm:h-[180px] opacity-70"
       >
         <motion.div
           animate={{
-            x: [-16, 16, -16],
-            y: [-4, 4, -4],
+            x: [-55, 55, -55],
+            y: [-8, 8, -8],
           }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
           className="w-full h-full"
         >
           <svg

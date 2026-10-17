@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Link from "next/link";
 import LivingBackgroundWorld from "@/components/LivingBackgroundWorld";
 import HeroStationeryCard from "@/components/HeroStationeryCard";
 import AdoreLogoMark from "@/components/AdoreLogoMark";
@@ -129,9 +130,14 @@ export default function Home() {
             <button onClick={() => scrollTo("about")} type="button">Our story</button>
           </nav>
 
-          <button className="primary-button hidden md:inline-flex" onClick={() => scrollTo("create")} type="button">
-            Create a moment <ArrowIcon />
-          </button>
+          <div className="hidden items-center gap-5 md:flex">
+            <Link className="header-sign-in" href="/login">
+              Sign in
+            </Link>
+            <Link className="primary-button" href="/signup">
+              Create a moment <ArrowIcon />
+            </Link>
+          </div>
           <button
             aria-expanded={menuOpen}
             aria-label="Toggle navigation"
@@ -148,9 +154,12 @@ export default function Home() {
               <button onClick={() => scrollTo("moments")} type="button">Experiences</button>
               <button onClick={() => scrollTo("how-it-works")} type="button">How it works</button>
               <button onClick={() => scrollTo("about")} type="button">Our story</button>
-              <button className="primary-button mt-2" onClick={() => scrollTo("create")} type="button">
+              <Link className="mt-1 text-xs font-medium tracking-wide text-[#4c3834]" href="/login">
+                Sign in
+              </Link>
+              <Link className="primary-button mt-2" href="/signup">
                 Create a moment <ArrowIcon />
-              </button>
+              </Link>
             </nav>
           </div>
         )}

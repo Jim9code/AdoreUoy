@@ -107,8 +107,8 @@ export default function HeartLeavesCanvas() {
     ];
 
     branchPoints.forEach((pt) => {
-      // 4 to 7 lush leaves per cluster point
-      const count = 4 + Math.floor(Math.random() * 4);
+      // 5 to 8 lush leaves per cluster point
+      const count = 5 + Math.floor(Math.random() * 4);
       for (let i = 0; i < count; i++) {
         const spreadX = (Math.random() - 0.5) * 0.065;
         const spreadY = (Math.random() - 0.5) * 0.055;
@@ -127,66 +127,94 @@ export default function HeartLeavesCanvas() {
     });
 
     // ==============================================================
-    // FALLING PETALS POOL (Enhanced capacity & flow)
+    // FALLING PETALS POOL (Dramatically enhanced volume & flow)
     // ==============================================================
     const fallingPetals: FallingPetal[] = [];
+    const MAX_PETALS = 140;
 
-    const spawnFallingPetal = (originX?: number, originY?: number) => {
-      if (fallingPetals.length > 48) return; // limit active petals
-      const x = originX ?? width * (0.08 + Math.random() * 0.78);
-      const y = originY ?? height * (0.02 + Math.random() * 0.28);
+    const spawnFallingPetal = (originX?: number, originY?: number, isFlurry = false) => {
+      if (fallingPetals.length >= MAX_PETALS) return;
+      const x = originX ?? width * (0.05 + Math.random() * 0.85);
+      const y = originY ?? height * (0.02 + Math.random() * 0.32);
       fallingPetals.push({
         x,
         y,
-        vx: (Math.random() - 0.5) * 0.7 - 0.35, // gentle romantic drift
-        vy: 0.7 + Math.random() * 1.2,          // gentle gravity
-        size: 5 + Math.random() * 6.5,
+        vx: (Math.random() - 0.5) * (isFlurry ? 1.6 : 0.9) - 0.35, // gentle drift towards couple
+        vy: (isFlurry ? 1.2 : 0.85) + Math.random() * 1.5,        // romantic fluttering descent
+        size: 5 + Math.random() * 7,
         angle: Math.random() * Math.PI * 2,
-        angularVel: (Math.random() - 0.5) * 0.06,
+        angularVel: (Math.random() - 0.5) * (isFlurry ? 0.12 : 0.06),
         flip: Math.random() * Math.PI,
-        flipSpeed: 0.03 + Math.random() * 0.05,
+        flipSpeed: 0.03 + Math.random() * 0.06,
         color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-        opacity: 0.88,
+        opacity: 0.88 + Math.random() * 0.12,
       });
     };
 
-    // Spawn 12 initial falling petals across the scene
-    for (let i = 0; i < 12; i++) {
+    // Pre-populate 32 falling petals across the scene so it's instantly alive
+    for (let i = 0; i < 32; i++) {
       spawnFallingPetal(
-        width * (0.08 + Math.random() * 0.8),
+        width * (0.05 + Math.random() * 0.88),
         height * (0.05 + Math.random() * 0.85)
       );
     }
 
+    // Flurry trigger helper (used on tree hover, click/tap, or mobile shake)
+    const triggerFlurry = (count = 24) => {
+      // Rustle all leaves with energy
+      leaves.forEach((l) => {
+        l.angularVel += (Math.random() - 0.5) * 0.85;
+      });
+      // Spawn falling petals from varied branches
+      for (let i = 0; i < count; i++) {
+        const randomLeaf = leaves[Math.floor(Math.random() * leaves.length)];
+        if (randomLeaf) {
+          spawnFallingPetal(
+            randomLeaf.relX * width + (Math.random() - 0.5) * 30,
+            randomLeaf.relY * height + Math.random() * 15,
+            true
+          );
+        }
+      }
+    };
+
     // ==============================================================
-    // MOUSE PROXIMITY INTERACTION
+    // TREE HOVER & CURSOR PROXIMITY INTERACTION
     // ==============================================================
     let mouseX = -9999;
     let mouseY = -9999;
-    let lastSpawnTime = 0;
+    let lastHoverSpawnTime = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       mouseX = e.clientX - rect.left;
       mouseY = e.clientY - rect.top;
 
-      // When cursor moves through the canopy, rustle leaves and drop a petal
       const now = performance.now();
-      if (now - lastSpawnTime > 250) {
+
+      // Check if cursor is hovering over the tree canopy/branches region
+      const inCanopyArea =
+        mouseY >= 0 &&
+        mouseY < height * 0.65 &&
+        mouseX >= width * 0.05 &&
+        mouseX <= width * 0.98;
+
+      if (inCanopyArea && now - lastHoverSpawnTime > 110) {
+        // Rustle leaves near cursor
         leaves.forEach((leaf) => {
           const lx = leaf.relX * width;
           const ly = leaf.relY * height;
           const dx = mouseX - lx;
           const dy = mouseY - ly;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 65) {
-            leaf.angularVel += (Math.random() - 0.5) * 0.45;
-            if (Math.random() < 0.2) {
-              spawnFallingPetal(lx, ly);
-              lastSpawnTime = now;
+          if (dist < 120) {
+            leaf.angularVel += (Math.random() - 0.5) * 0.55;
+            if (Math.random() < 0.45) {
+              spawnFallingPetal(lx, ly, true);
             }
           }
         });
+        lastHoverSpawnTime = now;
       }
     };
 
@@ -195,7 +223,53 @@ export default function HeartLeavesCanvas() {
       mouseY = -9999;
     };
 
+    // Click or tap anywhere in the hero section to trigger a shower of petals
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+      const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      // If tapped in the upper half (tree branches) or anywhere on tree
+      if (y < height * 0.75) {
+        triggerFlurry(28);
+      }
+    };
+
+    // ==============================================================
+    // MOBILE SHAKE DETECTION (DeviceMotionEvent)
+    // ==============================================================
+    let lastShakeTime = 0;
+    let lastAcc = { x: 0, y: 0, z: 0 };
+
+    const handleDeviceMotion = (e: DeviceMotionEvent) => {
+      const current = e.accelerationIncludingGravity || e.acceleration;
+      if (!current || current.x === null || current.y === null) return;
+
+      const deltaX = Math.abs((current.x || 0) - lastAcc.x);
+      const deltaY = Math.abs((current.y || 0) - lastAcc.y);
+      const deltaZ = Math.abs((current.z || 0) - (lastAcc.z || 0));
+
+      const change = deltaX + deltaY + deltaZ;
+      const now = performance.now();
+
+      if (change > 18 && now - lastShakeTime > 1200) {
+        // Phone shaken! Trigger a beautiful flurry of heart leaves
+        triggerFlurry(40);
+        lastShakeTime = now;
+      }
+
+      lastAcc = {
+        x: current.x || 0,
+        y: current.y || 0,
+        z: current.z || 0,
+      };
+    };
+
     window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("click", handlePointerDown as EventListener);
+    window.addEventListener("touchstart", handlePointerDown as EventListener, { passive: true });
+    window.addEventListener("devicemotion", handleDeviceMotion);
     canvas.addEventListener("mouseleave", handleMouseLeave);
 
     // ==============================================================
@@ -217,24 +291,8 @@ export default function HeartLeavesCanvas() {
       context.beginPath();
       const topCurveHeight = size * 0.3;
       context.moveTo(0, topCurveHeight);
-      // top left curve
-      context.bezierCurveTo(
-        -size / 2,
-        -size / 2,
-        -size,
-        topCurveHeight / 3,
-        0,
-        size
-      );
-      // top right curve
-      context.bezierCurveTo(
-        size,
-        topCurveHeight / 3,
-        size / 2,
-        -size / 2,
-        0,
-        topCurveHeight
-      );
+      context.bezierCurveTo(-size / 2, -size / 2, -size, topCurveHeight / 3, 0, size);
+      context.bezierCurveTo(size, topCurveHeight / 3, size / 2, -size / 2, 0, topCurveHeight);
       context.closePath();
       context.fill();
       context.restore();
@@ -248,9 +306,10 @@ export default function HeartLeavesCanvas() {
     const render = (time: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      // Periodic ambient petal fall (every 2.5s)
-      if (time - lastAmbientSpawn > 2500) {
+      // Steady, frequent ambient petal fall (every 380ms)
+      if (time - lastAmbientSpawn > 380) {
         spawnFallingPetal();
+        if (Math.random() < 0.4) spawnFallingPetal(); // occasional double petal
         lastAmbientSpawn = time;
       }
 
@@ -263,13 +322,13 @@ export default function HeartLeavesCanvas() {
         const dx = mouseX - lx;
         const dy = mouseY - ly;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 80) {
-          const force = (1 - dist / 80) * 0.15;
+        if (dist < 100) {
+          const force = (1 - dist / 100) * 0.22;
           leaf.angularVel += dx > 0 ? -force : force;
         }
 
         // Ambient gentle breeze oscillation
-        const ambientBreeze = Math.sin(time * 0.002 + leaf.relX * 10) * 0.08;
+        const ambientBreeze = Math.sin(time * 0.0022 + leaf.relX * 10) * 0.09;
 
         // Spring damping towards baseAngle
         const targetAngle = leaf.baseAngle + ambientBreeze;
@@ -286,7 +345,7 @@ export default function HeartLeavesCanvas() {
       // 2. Render & Update Falling Petals
       for (let i = fallingPetals.length - 1; i >= 0; i--) {
         const p = fallingPetals[i];
-        p.x += p.vx + Math.sin(time * 0.0025 + p.y * 0.02) * 0.4;
+        p.x += p.vx + Math.sin(time * 0.0025 + p.y * 0.02) * 0.55;
         p.y += p.vy;
         p.angle += p.angularVel;
         p.flip += p.flipSpeed;
@@ -298,12 +357,12 @@ export default function HeartLeavesCanvas() {
         drawHeart(ctx, p.x, p.y, p.size, p.angle, scaleX);
 
         // Fade out as it nears bottom
-        if (p.y > height - 60) {
-          p.opacity -= 0.015;
+        if (p.y > height - 70) {
+          p.opacity -= 0.016;
         }
 
         // Remove if off-screen or faded
-        if (p.y > height + 20 || p.opacity <= 0) {
+        if (p.y > height + 25 || p.opacity <= 0) {
           fallingPetals.splice(i, 1);
         }
       }
@@ -318,6 +377,9 @@ export default function HeartLeavesCanvas() {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("click", handlePointerDown as EventListener);
+      window.removeEventListener("touchstart", handlePointerDown as EventListener);
+      window.removeEventListener("devicemotion", handleDeviceMotion);
       canvas.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, []);

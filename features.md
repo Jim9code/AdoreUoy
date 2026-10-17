@@ -2,6 +2,7 @@
 
 **Product Domain:** adoreuoy.com  
 **Authentication Provider:** Clerk (`@clerk/nextjs`)  
+**3D Botanical Engine:** Three.js (`three`, `@types/three`)  
 **Core Motto:** *"Don't just send a message. Give them a moment."*
 
 ---
@@ -16,180 +17,137 @@
 │        (Authenticated via Clerk)     │          (100% Zero-Auth)            │
 ├──────────────────────────────────────┼──────────────────────────────────────┤
 │ • Signs in via Google, Apple, Email  │ • No login, no app install, no popup │
-│ • Creates & customizes moments       │ • Taps private link from chat        │
-│ • Manages drafts & sent moments      │ • Cinematic unsealing & music unlock │
-│ • Receives read receipts & reactions │ • Experiences love letter / flowers  │
-│                                      │ • Optional: Sends private reaction   │
+│ • Creates & customizes moments       │ • Taps private link: /for/[slug]     │
+│ • Manages drafts, garden, & coins    │ • Cinematic opening ceremony & audio │
+│ • Purchases Experience Coins packs   │ • Experiences 3D botanicals & hugs   │
+│ • Inspects read receipts & reactions │ • Keeps flowers forever in Garden    │
+│ • Preserves sent blooms in Garden    │ • Reciprocal loop: Sends bloom back  │
 └──────────────────────────────────────┴──────────────────────────────────────┘
 ```
 
 ---
 
-## 2. Authentication & User Management (Clerk)
+## 2. The 3 Core Pillars of AdoreUoy
 
-### 2.1 Creator Authentication (`@clerk/nextjs`)
-- **Seamless Auth Providers:** Google OAuth, Apple Sign-in, and Magic Link / Email.
-- **Customized Theme:** Clerk components styled to match the warm paper & Bordeaux stationery design system (no standard corporate blue).
-- **Guest-to-User Funnel (Zero Friction):**
-  - Unauthenticated visitors can play with the live mini-studio on the landing page or start creating a draft immediately.
-  - When they click **"Generate Link"** or **"Save Moment"**, Clerk modal prompts them to sign up to preserve their creation and receive read receipts.
-  - Draft state persists seamlessly through auth redirect.
-
-### 2.2 Recipient Privacy & Zero-Auth Philosophy
-- **Strict Rule:** Recipients are **never** prompted to create an account, log in, or install anything.
-- The link itself contains a secure, unguessable cryptographic token/slug (`adoreuoy.com/for/sarah-[nanoid]`).
-- The recipient's focus is 100% on emotional immersion.
-
----
-
-## 3. Public Landing Page (`adore-front`)
-
-Built directly from our Figma architectural designs (`figHero` to `figfooter`):
-
-1. **Navigation Bar:**
-   - Wordmark brand logo `AdoreUoy.` with crimson dot.
-   - Anchor links: *Experiences*, *How it works*, *Our story*.
-   - Clerk user button (Avatar / Account) or dark pill CTA: `Create a moment →`.
-2. **Hero Section (`figHero.png`):**
-   - Spaced eyebrow: `MADE FOR ONE PERSON, NOT EVERYONE`.
-   - Dual-tone typography: *"Don't just send a message. Give them a moment."*
-   - Interactive layered stationery card preview with working wax seal button.
-   - Smooth scroll anchor: `DISCOVER` with guide line.
-3. **Contrast Manifesto (`figsection2.png`):**
-   - Deep espresso dark background transition.
-   - Manifesto: *"The words were never the problem. It's the way we deliver them."*
-   - Comparison columns: Chaotic chat streams vs. intentional private moments.
-4. **Minimalist Line-Art Showcase (`figflowersection.png`):**
-   - Side-by-side continuous-line feature cards:
-     - `01 / Digital Flowers`: Animated SVG line flower that blooms on scroll.
-     - `02 / Send a Hug`: Animated SVG line embrace with glowing heart.
-5. **The Experience Library (`figsection3.png`):**
-   - Numbered accordion rows (01 Love letters, 02 Open when, 03 Our story, 04 Ask them).
-6. **The 3-Step Process (`figsection4.png`):**
-   - Numbered progression: *Choose your moment* → *Make it theirs* → *Send the link*.
-7. **Interactive Live Mini-Studio (`figsection5.png`):**
-   - Live inputs (`WHO IS THIS FOR?`, `FROM`, Paper Mood swatches: Cream, Rose, Bordeaux).
-   - Real-time 3D tilted stationery preview reflecting inputs instantly.
-   - Ambient sound preview with audio equalizer pill (`PLAY OUR SONG`).
-   - Seamless transition into the full Creator Studio.
-8. **Cinematic Footer (`figfooter.png`):**
-   - Closing emotional callout: *"There is someone you're thinking of."*
-   - Direct link to `Make something for them →`.
+### Pillar 1: High-End Realism & 3D Sensory Affection
+No flat lines or generic clip art. Every gift feels tangible, tactile, and luxury:
+- **WebGL 3D Botanical Engine (`Realistic3DFlowerCanvas`):**
+  - High-precision curved petal geometry with velvet dual-tone shaders, specular highlights, and natural botanical stems.
+  - Interactive 360° drag-to-rotate inspection and natural gentle sway in virtual wind.
+  - 18 floating velvet petal particles drifting across the atmosphere.
+  - **5 Botanical Varieties:**
+    - `scarlet-rose`: Ecuadorian velvet crimson (0 Coins / Included).
+    - `black-baccara`: Deep wine-black velvet rose (👑 15 Coins PRO).
+    - `peony`: French ruffled blush romance (👑 15 Coins PRO).
+    - `gardenia`: Cream porcelain softness (0 Coins / Included).
+    - `sunflower`: Sunlit Provence radiant warmth & joy (👑 15 Coins PRO).
+  - **2 Vessel Presentations:**
+    - `wrap`: Hand-folded artisan parchment with wax seal & Bordeaux satin ribbon.
+    - `glass-vase`: Fluted French crystal vase with light refraction and water reflection (10 Coins).
+- **Sculptural Volumetric 3D Hug (`Realistic3DHugCanvas`):**
+  - Atmospheric volumetric lighting, radial warmth glows, and ambient shadow casting.
+  - **3 Hug Styles:**
+    - `tender`: The Soul Hug (Gentle breathing, soft heartbeat warmth).
+    - `spicy`: Come Here Right Now (Electric intimacy, warm ember glow).
+    - `playful`: Aggressive Affection (Joyful 100mph tackle squeeze).
+  - **Sensory Interaction:** "Hold to feel warmth" tactile button with real-time warmth % meter, expanding pulse rings, and dynamic BPM heartbeat rate (68–100 BPM).
+- **Voice Note Capsule (`VoiceNoteWidget`):**
+  - In-browser microphone audio recording via HTML5 MediaRecorder.
+  - Live bouncing equalizer audio waveform bars, recording timer, audio preview player, and re-record controls.
+- **3 Reveal Ceremonies:**
+  - Wax Seal Cracking (3D physical seal fractures).
+  - Soft Luminous Fade (Ambient candlelight fade-in).
+  - Petals Unfolding (Botanical blossoming animation).
 
 ---
 
-## 4. The Creator Studio (Phase 1 MVP: The Digital Love Letter)
-
-A dedicated, immersive creation environment where users craft unforgettable letters:
-
-### 4.1 Step-by-Step Creation Wizard
-1. **Recipient Persona:**
-   - Recipient's First Name & Optional Endearing Nickname (e.g. "My Nora", "Alex").
-   - Sender's Sign-off (e.g. "Always yours, M.").
-2. **The Letter Editor (Stationery Interface):**
-   - High-contrast editorial text area styled directly like physical stationery paper.
-   - Thoughtful writing prompts & romantic spark starters (for creators experiencing writer's block).
-   - Paragraph formatting, custom line breaks, and emphasis italics.
-3. **Curated Atmosphere & Themes:**
-   - **4 Color Palettes:** *Bordeaux & Ivory*, *Midnight Starlight*, *Tuscan Botanical*, *Rosewater & Cashmere*.
-   - **Wax Seal Customization:** Seal color (Burgundy, Gold, Terracotta, Onyx) and embossed emblem (Heart, Botanical Fern, Monogram Initials).
-   - **Ambient Effects:** Floating dust motes, subtle candlelight flicker, falling flower petals, or pure paper minimalism.
-4. **Background Soundtrack Selector:**
-   - Curated royalty-free acoustic piano, strings, and ambient tape loops.
-   - Custom audio upload (MP3/WAV) or Spotify track link integration.
-   - Volume control and preview listening.
-5. **Memory Photo Gallery:**
-   - Drag-and-drop photo uploader.
-   - Instant-film / Polaroid styling with handwritten caption under each photograph.
-   - Drag to reorder photos.
-
-### 4.2 Split-Screen Live Preview Sandbox
-- **Toggle Viewports:** Switch instantly between **Mobile Preview (iPhone frame)** and **Desktop Viewport**.
-- Test audio fade-in, envelope unfolding, and scroll speed before finalizing.
-
-### 4.3 Link Generation & Share Hub
-- Instant generation of unique vanity URL: `adoreuoy.com/for/[name]-[hash]`.
-- Direct Share Utilities:
-  - One-click copy link.
-  - Native WhatsApp button with pre-filled romantic greeting.
-  - iMessage share link.
-  - High-res QR code generator (downloadable PNG for printing on physical gifts).
+### Pillar 2: The Living Garden (Keepsake Vault & Viral Re-gifting Loop)
+Digital flowers that never wilt:
+- **Zero-Auth Preservation:** When a recipient opens `/for/[name]`, they are invited to *"Save to My Garden (Keep Forever)"*. Persists with zero login friction to their vault.
+- **Dashboard Garden Sanctuary (`DashboardPage` -> Living Garden Tab):**
+  - Displays all preserved botanicals in interactive cards.
+  - Live 3D mini-canvas rendering each flower in its customized vessel.
+  - Symbolism & meaning pill (e.g. *"Prosperity, devotion, and blooming joy"*).
+  - Original sender's heartfelt whisper note and date received.
+  - **Inspect in 3D Modal:** Opens full-screen 360° interactive rotation, velvety petals, and full letter.
+  - **The Viral Re-Gifting Loop:** Direct *"Send a Bloom Back"* button launches the Creator Studio with the original sender pre-filled as recipient, driving organic reciprocal growth.
 
 ---
 
-## 5. The Recipient Experience (The Moment)
-
-### 5.1 Stage 1: The Sealed Envelope (Zero-Distraction Gateway)
-- Full-screen `100dvh` cinematic canvas.
-- Display: 
-  > *"Sarah, someone made something for you."*  
-  > **[ Tap to Open Envelope ]**
-- **Mobile Audio Unlock:** The tap gesture satisfies browser autoplay policies and begins audio fade-in via Web Audio API.
-
-### 5.2 Stage 2: The Physical Unfolding Motion
-- 3D wax seal cracks with gentle haptic/sound effect.
-- Envelope flap folds open in 3D (`rotateX`).
-- Letter smoothly slides out and fills the screen.
-
-### 5.3 Stage 3: The Reading Experience
-- Silk-smooth scrolling powered by Lenis.
-- Staggered line-by-line reveal of prose.
-- Polaroid photos tilt gently into view with subtle parallax depth.
-- Tap-to-expand lightbox for photographs.
-
-### 5.4 Stage 4: Climax & Emotional Interaction
-- Sender's handwritten sign-off appears.
-- **Recipient Reaction Pill:** A private, gentle response button:
-  - ❤️ *"Loved this"* (Sends instant push notification / email to creator).
-  - 💌 *"Write a whisper back"* (Optional 1-sentence reply stored for creator).
-
----
-
-## 6. Creator Dashboard (`/dashboard` — Clerk Protected)
-
-1. **"My Moments" Library:**
-   - List of all created experiences with status badges: `Draft`, `Active`, `Opened`.
-2. **Read Receipts & Delivery Insights:**
-   - Timestamp of when the recipient opened the link for the first time.
-   - Number of times opened / re-read.
-   - Received reactions and whispers from the recipient.
-3. **Moment Actions:**
-   - Edit draft, duplicate moment, update background music, or archive.
+### Pillar 3: The "Experience Coins" Monetization Model
+Relationship occasions are episodic, not daily utilities. Subscriptions create high churn and resistance; one-time credit packs maximize delight and conversion:
+- **Experience Coins Currency (🪙):**
+  - Displayed prominently in the creator header and dashboard topbar (`🪙 50 Coins`).
+  - Generous welcome balance of 50 Coins for first-time creators.
+- **Coin Bundles (`CoinStoreModal`):**
+  - **Spark Bouquet:** 50 Coins — `$4.99` (Send 2–3 bespoke luxury moments).
+  - **Devotion Bundle (Most Popular 🔥):** 150 Coins + 30 Bonus (180 Coins) — `$9.99` (Bouquets + crystal vases + voice notes).
+  - **Eternal Keepsake (Best Value 👑):** 400 Coins + 100 Bonus (500 Coins) — `$19.99` (Surprise partner all year round).
+- **Transparent Coin Pricing Matrix:**
+  | Item / Feature | Cost |
+  | :--- | :--- |
+  | **Scarlet Rose & White Gardenia** | Free (0 🪙) |
+  | **Artisan Parchment Wrap** | Free (0 🪙) |
+  | **The Soul Hug** | Free (0 🪙) |
+  | **Black Baccara Velvet Rose** | 15 🪙 |
+  | **French Blushing Peony** | 15 🪙 |
+  | **Sunlit Provence Sunflower** | 15 🪙 |
+  | **Fluted Crystal Keepsake Vase** | 10 🪙 |
+  | **Custom Audio Voice Capsule** | 10 🪙 |
+  | **Living Garden Keepsake Vault Slot** | FREE for recipient |
+- **Creator Studio Checkout Integration:**
+  - Real-time calculation of moment configuration cost.
+  - Transparent itemized summary before finalizing.
+  - Instant modal refill if balance is insufficient.
 
 ---
 
-## 7. Dynamic Social Previews (WhatsApp & iMessage Unfurls)
+## 3. Creator Studio Flow (`/create`)
 
-- Edge-computed dynamic metadata via Next.js `generateMetadata`:
-  - `og:title`: *"A moment for [Recipient Name]"*
-  - `og:description`: *"Someone made something special for you on AdoreUoy."*
-  - `og:image`: Dynamically generated personalized Open Graph card (`@vercel/og`) showing recipient name and theme styling so the link looks incredible before it's even opened.
+1. **Step 0: Moment & Bloom Selection:**
+   - Choose moment shape (Love Letter, 3D Flowers, Warm Hug, Our Story).
+   - If Flowers: Select from 5 3D varieties with coin badges and vessel options.
+   - If Hug: Select from 3 hug flavors.
+2. **Step 1: Recipient Persona:**
+   - Name, relationship, occasion, and sender sign-off.
+3. **Step 2: Words & Spark Prompts:**
+   - Title, message area with character limit, and interactive "Romantic Spark" prompt cycling.
+4. **Step 3: Atmosphere, Ceremony & Voice:**
+   - Color story (Ivory, Blush, Midnight).
+   - Voice note capsule recording widget.
+   - Opening ceremony test button (simulates reveal directly in preview).
+   - Soundtrack toggle.
+5. **Step 4: Send & Coin Summary:**
+   - Delivery method (Private link, email, schedule).
+   - Itemized coin cost breakdown with current balance validation.
+   - Finalize button deducts coins and preserves into Living Garden.
+6. **Live Preview Stage:**
+   - Synchronized right panel rendering live Three.js 3D flowers, 3D hug canvas, Polaroid memory gallery, or deckled stationery.
 
 ---
 
-## 8. Future Experience Library (Post-MVP Roadmap)
+## 4. Recipient Experience Gateway (`/for/[slug]`)
 
-| Experience | Interaction Mechanic |
-| :--- | :--- |
-| **Digital Flowers** | Interactive bouquet; recipient taps each flower to watch it bloom and read hidden notes. |
-| **Send a Hug** | Sound & haptic pulse holding down the screen to send warmth across distance. |
-| **Open When** | A series of digital sealed envelopes (*"Open when you miss me"*, *"Open when you can't sleep"*). |
-| **Our Story** | Interactive timeline with milestones, photos, and music. |
-| **Ask Them** | Interactive questions (*"Will you be my girlfriend?"*) with playful animated YES/NO interactions. |
-| **Reasons I Love You** | Deck of tactile cards flipped one by one. |
+- **Stage 1 (Cinematic Unopened Gateway):**
+  - Full-screen wine/espresso atmosphere with gold wax seal icon.
+  - *"Sarah, someone made something for you."*
+  - *"Tap to open with love"* unlocks Web Audio and initiates 3D reveal.
+- **Stage 2 (Sensory Climax):**
+  - 3D interactive flower bouquet or volumetric hug with heartbeat warmth.
+  - Handwritten typography note from creator.
+  - Voice note playback button.
+  - Emoji reactions (❤️, 🥹, 🫂, ✨).
+- **Stage 3 (The Viral Garden Hook):**
+  - *"Keep forever in your Living Garden"* (persists to vault).
+  - *"Send love back"* (links to creator studio).
 
 ---
 
-## 9. Technology & Package Matrix
+## 5. Technology Stack
 
-| Concern | Package / Service |
-| :--- | :--- |
-| **Frontend Framework** | Next.js 15+ (App Router), React 19, TypeScript |
-| **Authentication** | `@clerk/nextjs` |
-| **Animations & Timelines** | `motion/react` (Framer Motion), `gsap`, `@gsap/react` |
-| **Smooth Scrolling** | `lenis` |
-| **Icons & UI Primitives** | `lucide-react`, `@radix-ui/react-*` |
-| **Dynamic OG Cards** | `@vercel/og` |
-| **Backend & Database** | Node.js / Express or Next API Routes + PostgreSQL (Prisma/Drizzle) |
-| **Media Storage** | Cloudinary or AWS S3 / Cloudflare R2 |
-| **Audio Engine** | Web Audio API / `howler` |
+- **Frontend:** Next.js 15+ (App Router), React 19, TypeScript.
+- **3D Graphics:** Three.js (`three`, `@types/three`) with procedural petal geometry.
+- **Authentication:** Clerk (`@clerk/nextjs`).
+- **Styling:** Custom Vanilla CSS Design System + Tailwind CSS tokens.
+- **Audio:** HTML5 MediaRecorder & Web Audio API.
+- **Storage:** LocalStorage client cache + PostgreSQL backend persistence.

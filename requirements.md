@@ -134,11 +134,26 @@ When the creator copies and shares the link (`adoreuoy.com/for/[slug]`):
 
 ---
 
-## 8. Milestone Roadmap
+## 8. Milestone Roadmap & Implementation Status
 
-- [ ] **Milestone 1:** Initialize Next.js in `adore-front` with TypeScript, Tailwind CSS, GSAP, Framer Motion, and Lenis.
-- [ ] **Milestone 2:** Implement Core Design Tokens, Typography (`Cormorant Garamond` + Sans), and Ambient Canvas Shaders.
-- [ ] **Milestone 3:** Build Recipient Experience Prototype (Envelope opening, audio unlock, smooth scrolling letter, Polaroid photos).
-- [ ] **Milestone 4:** Build Creator Studio & Live Mobile Sandbox Preview.
-- [ ] **Milestone 5:** Connect `adore-server` API for experience persistence, media storage, and shareable slug generation.
-- [ ] **Milestone 6:** Integrate Dynamic Open Graph generation (`@vercel/og`) for WhatsApp/iMessage rich previews.
+- [x] **Milestone 1:** Next.js 15 App Router architecture in `adore-front` with TypeScript, Tailwind CSS, and custom stationery tokens.
+- [x] **Milestone 2:** Auth Pages and Dashboard layout matching high-fidelity design specifications.
+- [x] **Milestone 3 (Pillar 1):** High-End Realism & 3D Sensory Affection:
+  - Three.js WebGL Botanical Engine (`Realistic3DFlowerCanvas.tsx`) with 5 varieties and 2 vessels.
+  - Sculptural Volumetric 3D Hug Canvas (`Realistic3DHugCanvas.tsx`) with heartbeat pulse & warmth meter.
+  - Custom Microphone Voice Note Capsule (`VoiceNoteWidget.tsx`).
+  - Three ceremony reveals & interactive preview test.
+- [x] **Milestone 4 (Pillar 2):** The Living Garden & Viral Re-Gifting:
+  - Zero-auth recipient preservation at `/for/[slug]`.
+  - Dashboard Living Garden Keepsake Vault with real-time 3D mini-canvases.
+  - 360° Inspect in 3D modal with attached whisper notes.
+  - "Send a Bloom Back" reciprocal re-gifting workflow.
+- [x] **Milestone 5 (Pillar 3):** Experience Coins Monetization Model:
+  - Pay-as-you-love one-time credit economy replacing recurring subscriptions.
+  - 3 Coin Packs ($4.99, $9.99, $19.99) via `CoinStoreModal.tsx`.
+  - Itemized coin pricing for pro botanicals, crystal vases, and voice capsules.
+  - Dynamic checkout drawer and creator balance deduction.
+- [x] **Milestone 6:** Comprehensive Features and Architecture Documentation (`features.md` & `features/` directory).
+- [ ] **Milestone 7:** Connect `adore-server` API for cross-device database synchronization and Clerk webhook user provisioning.
+- [ ] **Milestone 8:** Dynamic Open Graph image generation (`@vercel/og`) for rich social card link previews.
+

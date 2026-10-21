@@ -1,6 +1,6 @@
 import RecipientExperiencePage from "@/components/RecipientExperiencePage";
 import { FlowerVariety, VesselType } from "@/components/Realistic3DFlowerCanvas";
-import { HugStyle } from "@/components/Realistic3DHugCanvas";
+import { CinematicEnvironment } from "@/components/CinematicDirectorCanvas";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -11,7 +11,7 @@ export default async function RecipientRoute({ params, searchParams }: PageProps
   const { slug } = await params;
   const search = (await searchParams) || {};
 
-  // Capitalize name from slug
+  // Format recipient display name from slug (e.g. "nora-smith" -> "Nora Smith")
   const formattedName = slug
     ? slug
         .split("-")
@@ -20,11 +20,11 @@ export default async function RecipientRoute({ params, searchParams }: PageProps
     : "Someone Special";
 
   const senderName = typeof search.from === "string" ? search.from : "Alex";
+
+  const validTypes = ["grand", "flowers", "letter", "voice"];
   const momentType = (
-    ["flowers", "hug", "letter", "story"].includes(search.type as string)
-      ? search.type
-      : "flowers"
-  ) as "flowers" | "hug" | "letter" | "story";
+    validTypes.includes(search.type as string) ? search.type : "grand"
+  ) as "grand" | "flowers" | "letter" | "voice";
 
   const flowerVariety = (
     [
@@ -50,23 +50,37 @@ export default async function RecipientRoute({ params, searchParams }: PageProps
     ["wrap", "glass-vase"].includes(search.vessel as string) ? search.vessel : "glass-vase"
   ) as VesselType;
 
-  const hugStyle = (
-    ["tender", "spicy", "playful"].includes(search.hug as string) ? search.hug : "tender"
-  ) as HugStyle;
-
   const title = typeof search.title === "string" ? search.title : undefined;
   const message = typeof search.message === "string" ? search.message : undefined;
+  const signoff = typeof search.signoff === "string" ? search.signoff : undefined;
+  const theme = (["ivory", "blush", "midnight"].includes(search.theme as string)
+    ? search.theme
+    : "ivory") as "ivory" | "blush" | "midnight";
+
+  const environment = (
+    ["garden", "crimson", "sky"].includes(search.env as string)
+      ? search.env
+      : "crimson"
+  ) as CinematicEnvironment;
+
+  const stationeryStyle = (
+    search.stationery === "scroll" ? "scroll" : "envelope"
+  ) as "envelope" | "scroll";
 
   return (
     <RecipientExperiencePage
+      slug={slug}
       recipientName={formattedName}
       senderName={senderName}
       momentType={momentType}
       flowerVariety={flowerVariety}
       flowerVessel={flowerVessel}
-      hugStyle={hugStyle}
+      environment={environment}
+      stationeryStyle={stationeryStyle}
       title={title}
       message={message}
+      signoff={signoff}
+      theme={theme}
     />
   );
 }

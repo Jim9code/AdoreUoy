@@ -21,7 +21,7 @@ export type FlowerVariety =
   | "scanned-mixed-bouquet";
 export type VesselType = "wrap" | "glass-vase";
 
-const MODEL_MAPPING: Record<FlowerVariety, string> = {
+export const MODEL_MAPPING: Record<FlowerVariety, string> = {
   "scarlet-rose": "/models/flowers/red_rose.glb",
   "red-rose": "/models/flowers/red_rose.glb",
   "black-baccara": "/models/flowers/happy_rose_day_my_snow_princessss.glb",
@@ -37,7 +37,7 @@ const MODEL_MAPPING: Record<FlowerVariety, string> = {
   "scanned-mixed-bouquet": "/models/flowers/mixed_flower_bouquet__downloadable_3d_scan.glb",
 };
 
-const MODEL_OFFSETS: Record<
+export const MODEL_OFFSETS: Record<
   FlowerVariety,
   { scaleMult: number; yOffset: number; initialRotX?: number }
 > = {

@@ -5,28 +5,55 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import AdoreLogoMark from "@/components/AdoreLogoMark";
 import Realistic3DFlowerCanvas, { FlowerVariety, VesselType } from "@/components/Realistic3DFlowerCanvas";
-import Realistic3DHugCanvas, { HugStyle } from "@/components/Realistic3DHugCanvas";
 import VoiceNoteWidget from "@/components/VoiceNoteWidget";
+import ChoreographySequence, { StationeryStyle } from "@/components/ChoreographySequence";
+import { CinematicEnvironment } from "@/components/CinematicDirectorCanvas";
 
-type MomentType = "letter" | "flowers" | "hug" | "voice" | "story";
-type Theme = "ivory" | "blush" | "midnight";
+export type MomentType = "grand" | "flowers" | "letter" | "voice";
+export type Theme = "ivory" | "blush" | "midnight";
 
-const momentTypes: Array<{
+export interface MomentTypeConfig {
   id: MomentType;
   number: string;
   title: string;
   description: string;
-  icon: "letter" | "flower" | "hug" | "voice" | "story";
-}> = [
-  { id: "letter", number: "01", title: "A love letter", description: "For everything your heart has been holding.", icon: "letter" },
-  { id: "flowers", number: "02", title: "Digital flowers", description: "A bouquet where every bloom means something.", icon: "flower" },
-  { id: "voice", number: "03", title: "A voice capsule", description: "Let them keep the sound of you close.", icon: "voice" },
-  { id: "story", number: "04", title: "Our story", description: "The beautiful little moments that became us.", icon: "story" },
+  icon: "spark" | "flower" | "letter" | "voice";
+}
+
+export const momentTypes: MomentTypeConfig[] = [
+  {
+    id: "grand",
+    number: "01",
+    title: "The Grand Masterpiece",
+    description: "3D botanical bloom, parchment letter, and spoken voice in one unfolding ceremony.",
+    icon: "spark",
+  },
+  {
+    id: "flowers",
+    number: "02",
+    title: "Digital flowers & note",
+    description: "An artisan 3D bouquet keepsake delivered with a heartfelt florist card.",
+    icon: "flower",
+  },
+  {
+    id: "letter",
+    number: "03",
+    title: "A pure love letter",
+    description: "Wax-sealed parchment stationery, written words, and voice playback.",
+    icon: "letter",
+  },
+  {
+    id: "voice",
+    number: "04",
+    title: "A voice capsule",
+    description: "Spoken closeness with an ambient glowing bloom and soundwaves.",
+    icon: "voice",
+  },
 ];
 
 const steps = ["Experience", "For them", "Make it yours", "Atmosphere", "Send"];
 
-interface FlowerOption {
+export interface FlowerOption {
   id: FlowerVariety;
   name: string;
   note: string;
@@ -34,7 +61,7 @@ interface FlowerOption {
   tone: string;
 }
 
-const flowerVarieties: FlowerOption[] = [
+export const flowerVarieties: FlowerOption[] = [
   { id: "scarlet-rose", name: "Velvet Scarlet Rose", note: "Classic single red rose in velvet crimson", price: 0, tone: "scarlet" },
   { id: "garden-bloom", name: "Sunlit Meadow Bloom", note: "Delicate petals that catch the morning sun", price: 8, tone: "sunflower" },
   { id: "snow-rose", name: "Snow Princess Romance", note: "Enchanted rose with delicate frost aura", price: 15, tone: "baccara" },
@@ -45,13 +72,8 @@ const flowerVarieties: FlowerOption[] = [
   { id: "scanned-mixed-bouquet", name: "Living Botanical Photogrammetry", note: "Hyper-realistic 3D scan of real living flowers", price: 50, tone: "baccara" },
 ];
 
-const hugStyles: Array<[string, string, HugStyle]> = [
-  ["Soul Hug", "Slow, grounding, and deeply held", "tender"],
-  ["Candlelight Closeness", "Quiet warmth after the world goes still", "spicy"],
-  ["Playful Squeeze", "Bright, joyful, and impossible not to smile at", "playful"],
-];
-
 const SPARK_PROMPTS = [
+  "I love the life we’re making in all the quiet, ordinary moments. The sleepy mornings, the long walks, the way you always know when I need a little more kindness. You make being known feel like the safest place in the world.",
   "I keep thinking about the little things I love about us. The way you smile without knowing it, the feeling of ease whenever we’re together. Being with you feels like home.",
   "You make even the most ordinary days feel like an adventure. I love our quiet mornings, our silly laughs, and the calm you bring to my soul.",
   "The first time I knew I loved you, it wasn’t some giant cinematic explosion. It was the simple realization that I never wanted a day to pass without hearing your laugh.",
@@ -62,7 +84,7 @@ function CreatorIcon({
   name,
   size = 20,
 }: {
-  name: "arrow" | "back" | "check" | "close" | "eye" | "flower" | "hug" | "letter" | "lock" | "music" | "spark" | "story" | "voice";
+  name: "arrow" | "back" | "check" | "close" | "eye" | "flower" | "letter" | "lock" | "music" | "spark" | "voice";
   size?: number;
 }) {
   const paths = {
@@ -80,13 +102,6 @@ function CreatorIcon({
       <>
         <path d="M12 21V11m0 6c-3-1-5-3-6-6 3 0 5 1 6 3m0 1c3-1 5-3 6-6-3 0-5 1-6 3" />
         <circle cx="12" cy="7" r="3" />
-      </>
-    ),
-    hug: (
-      <>
-        <circle cx="8.5" cy="8" r="3" />
-        <circle cx="15.5" cy="8" r="3" />
-        <path d="M4 20c0-5 1.5-8 4.5-8 1.8 0 2.7 1.3 3.5 3 .8-1.7 1.7-3 3.5-3 3 0 4.5 3 4.5 8M6 14c2 0 3.5 1 4.5 3m7.5-3c-2 0-3.5 1-4.5 3" />
       </>
     ),
     letter: (
@@ -114,12 +129,6 @@ function CreatorIcon({
         <path d="M19 16c.2 1.8.9 2.6 2.5 3-1.6.4-2.3 1.2-2.5 3-.2-1.8-.9-2.6-2.5-3 1.6-.4 2.3-1.2 2.5-3Z" />
       </>
     ),
-    story: (
-      <>
-        <path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Z" />
-        <path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19M9 8h6m-6 3h4" />
-      </>
-    ),
     voice: (
       <>
         <rect height="12" rx="5" width="8" x="8" y="3" />
@@ -140,34 +149,39 @@ function CreatorIcon({
 export default function CreateMomentPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialType = searchParams.get("type") as MomentType | null;
+  const initialTypeParam = searchParams.get("type");
   const initialFor = searchParams.get("for") || "";
+
+  // Map old url types to refined types
+  const resolvedInitialType: MomentType = useMemo(() => {
+    if (initialTypeParam === "flowers") return "flowers";
+    if (initialTypeParam === "letter") return "letter";
+    if (initialTypeParam === "voice") return "voice";
+    return "grand";
+  }, [initialTypeParam]);
 
   const [step, setStep] = useState(0);
   const [furthestStep, setFurthestStep] = useState(0);
-  const [momentType, setMomentType] = useState<MomentType>(
-    momentTypes.some((moment) => moment.id === initialType) ? initialType! : "letter"
-  );
+  const [momentType, setMomentType] = useState<MomentType>(resolvedInitialType);
   const [recipient, setRecipient] = useState(initialFor || "Nora");
   const [relationship, setRelationship] = useState("My person");
   const [occasion, setOccasion] = useState("Just because");
   const [title, setTitle] = useState("The ordinary feels different with you");
-  const [message, setMessage] = useState(
-    "I love the life we’re making in all the quiet, ordinary moments. The sleepy mornings, the long walks, the way you always know when I need a little more kindness. You make being known feel like the safest place in the world."
-  );
+  const [message, setMessage] = useState(SPARK_PROMPTS[0]);
   const [signoff, setSignoff] = useState("Always, Alex");
   const [theme, setTheme] = useState<Theme>("ivory");
+  const [environment, setEnvironment] = useState<CinematicEnvironment>("crimson");
+  const [stationeryStyle, setStationeryStyle] = useState<StationeryStyle>("envelope");
   const [music, setMusic] = useState(true);
-  const [opening, setOpening] = useState("A sealed envelope");
+  const [opening, setOpening] = useState("The Grand Unfurling");
   const [delivery, setDelivery] = useState("Send a private link");
   const [created, setCreated] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isRehearsing, setIsRehearsing] = useState(false);
 
-  // Experience Builders (Figma UI + Real Engine State)
+  // Experience Builders (3D Bloom, Vessel & Voice)
   const [selectedFlower, setSelectedFlower] = useState<FlowerOption>(flowerVarieties[0]);
   const [selectedVessel, setSelectedVessel] = useState<string>("Artisan Parchment Wrap");
-  const [selectedHugStyle, setSelectedHugStyle] = useState<string>(hugStyles[0][0]);
-  const [feelingHeartbeat, setFeelingHeartbeat] = useState(false);
   const [voiceNoteUrl, setVoiceNoteUrl] = useState<string | null>(null);
   const [promptIndex, setPromptIndex] = useState(0);
 
@@ -189,18 +203,18 @@ export default function CreateMomentPage() {
 
   const currentCoinCost = useMemo(() => {
     let cost = 0;
-    if (momentType === "flowers") {
+    if (momentType === "flowers" || momentType === "grand") {
       cost += selectedFlower.price;
       if (selectedVessel.startsWith("Fluted")) cost += 15;
     }
-    if (momentType === "voice" || voiceNoteUrl) {
-      cost += 10;
+    if (voiceNoteUrl) {
+      cost += 5;
     }
     return cost;
   }, [momentType, selectedFlower, selectedVessel, voiceNoteUrl]);
 
   const selectedMoment = useMemo(
-    () => momentTypes.find((moment) => moment.id === momentType) ?? momentTypes[0],
+    () => momentTypes.find((m) => m.id === momentType) ?? momentTypes[0],
     [momentType]
   );
 
@@ -238,11 +252,31 @@ export default function CreateMomentPage() {
       if (typeof window !== "undefined") {
         localStorage.setItem("adore_coins", remaining.toString());
       }
-      setSpendNotice(`Spent ${currentCoinCost} Experience Coins for your luxury arrangement ✨`);
+      setSpendNotice(`Spent ${currentCoinCost} Experience Coins for your keepsake ✨`);
     }
 
-    // Auto-preserve into Living Garden (Pillar 2)
+    // Auto-preserve into Living Garden and save moment configuration for recipient delivery
     if (typeof window !== "undefined") {
+      const linkSlug = (recipient || "you").toLowerCase().replaceAll(" ", "-");
+      const momentData = {
+        recipient,
+        senderName: signoff.replace(/^(Always|With love|Yours),\s*/i, "") || "Alex",
+        momentType,
+        title,
+        message,
+        signoff,
+        flowerVariety: selectedFlower.id,
+        flowerVessel: selectedVessel.startsWith("Fluted") ? "glass-vase" : "wrap",
+        environment,
+        stationeryStyle,
+        theme,
+        opening,
+        voiceNoteUrl,
+        music,
+        createdAt: Date.now(),
+      };
+      localStorage.setItem(`adore_moment_${linkSlug}`, JSON.stringify(momentData));
+
       const existing = JSON.parse(localStorage.getItem("adore_garden_items") || "[]");
       existing.unshift({
         id: `created-${Date.now()}`,
@@ -270,8 +304,6 @@ export default function CreateMomentPage() {
     }
     setCoinStoreOpen(false);
   };
-
-  const activeHugObj = hugStyles.find((h) => h[0] === selectedHugStyle) || hugStyles[0];
 
   if (created) {
     const linkSlug = (recipient || "you").toLowerCase().replaceAll(" ", "-");
@@ -386,7 +418,7 @@ export default function CreateMomentPage() {
 
       <div className="creator-layout">
         <section className="creator-workspace">
-          {/* STEP 0: MOMENT SELECTION */}
+          {/* STEP 0: EXPERIENCE ARCHETYPE */}
           {step === 0 && (
             <div className="creator-step creator-step-moment">
               <p className="eyebrow">Begin with a feeling</p>
@@ -449,6 +481,7 @@ export default function CreateMomentPage() {
                       <option>My partner</option>
                       <option>My best friend</option>
                       <option>Family</option>
+                      <option>Someone I adore</option>
                     </select>
                   </label>
                   <label>
@@ -458,6 +491,7 @@ export default function CreateMomentPage() {
                       <option>An anniversary</option>
                       <option>A birthday</option>
                       <option>I miss you</option>
+                      <option>Late night thoughts</option>
                       <option>Thank you</option>
                     </select>
                   </label>
@@ -472,37 +506,43 @@ export default function CreateMomentPage() {
             </div>
           )}
 
-          {/* STEP 2: MAKE IT YOURS (FIGMA EXPERIENCE BUILDERS WITH REALISTIC 3D DATA) */}
+          {/* STEP 2: MAKE IT YOURS */}
           {step === 2 && (
             <div className="creator-step">
               <p className="eyebrow">
-                {momentType === "letter" ? "Say what matters" : "Make it unmistakably theirs"}
+                {momentType === "flowers"
+                  ? "Botanical Selection"
+                  : momentType === "letter"
+                  ? "Say what matters"
+                  : momentType === "voice"
+                  ? "Spoken closeness"
+                  : "The Complete Experience"}
               </p>
               <h1>
                 {momentType === "flowers" ? (
                   <>Build their forever<br />bouquet.</>
-                ) : momentType === "hug" ? (
-                  <>Choose how your<br />warmth reaches them.</>
+                ) : momentType === "letter" ? (
+                  <>Now, the words<br />only you can say.</>
                 ) : momentType === "voice" ? (
                   <>Let them hear<br />your heart.</>
                 ) : (
-                  <>Now, the words<br />only you can say.</>
+                  <>Craft your grand<br />keepsake.</>
                 )}
               </h1>
               <p className="creator-intro">
                 {momentType === "flowers"
-                  ? "Choose every bloom and the way it arrives. These flowers live on in their garden."
-                  : momentType === "hug"
-                  ? "Every kind of closeness feels different. Pick the one that feels most like you."
+                  ? "Choose an everlasting 3D bloom and write a short florist note to accompany it."
+                  : momentType === "letter"
+                  ? "Don’t search for perfect. Write the way you’d speak if they were right beside you."
                   : momentType === "voice"
                   ? "A voice can hold what typed words cannot. Record a private little capsule just for them."
-                  : "Don’t search for perfect. Write the way you’d speak if they were right beside you."}
+                  : "Combine an artisan 3D botanical, your written words, and your voice for a full cinematic reveal."}
               </p>
 
-              {/* FLOWER BUILDER */}
-              {momentType === "flowers" && (
+              {/* FLOWER & VESSEL SELECTOR (Shown for 'grand' and 'flowers') */}
+              {(momentType === "grand" || momentType === "flowers") && (
                 <div className="experience-builder">
-                  <span className="creator-field-label">Choose the blooms</span>
+                  <span className="creator-field-label">Choose the 3D bloom</span>
                   <div className="flower-options">
                     {flowerVarieties.map((option) => (
                       <button
@@ -545,53 +585,12 @@ export default function CreateMomentPage() {
                 </div>
               )}
 
-              {/* HUG BUILDER */}
-              {momentType === "hug" && (
+              {/* VOICE CAPSULE WIDGET (Shown for 'grand', 'voice', or 'letter') */}
+              {(momentType === "grand" || momentType === "voice" || momentType === "letter") && (
                 <div className="experience-builder">
-                  <span className="creator-field-label">Choose the intimacy</span>
-                  <div className="hug-options">
-                    {hugStyles.map(([name, note], index) => (
-                      <button
-                        className={selectedHugStyle === name ? "is-selected" : ""}
-                        key={name}
-                        onClick={() => setSelectedHugStyle(name)}
-                        type="button"
-                      >
-                        <span>0{index + 1}</span>
-                        <div>
-                          <strong>{name}</strong>
-                          <small>{note}</small>
-                        </div>
-                        <i />
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    className={`heartbeat-preview cursor-pointer ${feelingHeartbeat ? "is-held" : ""}`}
-                    onMouseDown={() => setFeelingHeartbeat(true)}
-                    onMouseLeave={() => setFeelingHeartbeat(false)}
-                    onMouseUp={() => setFeelingHeartbeat(false)}
-                    onTouchEnd={() => setFeelingHeartbeat(false)}
-                    onTouchStart={() => setFeelingHeartbeat(true)}
-                    type="button"
-                  >
-                    <i>
-                      <span />
-                    </i>
-                    <span>
-                      <strong>
-                        {feelingHeartbeat ? "You’re holding them close" : "Hold to feel heartbeat warmth"}
-                      </strong>
-                      <small>A private haptic preview of their moment</small>
-                    </span>
-                  </button>
-                </div>
-              )}
-
-              {/* VOICE BUILDER */}
-              {(momentType === "voice" || momentType === "letter") && (
-                <div className="experience-builder">
-                  <span className="creator-field-label">Voice Recording Capsule</span>
+                  <span className="creator-field-label">
+                    {momentType === "voice" ? "Your Voice Capsule" : "Add Your Spoken Voice (Optional)"}
+                  </span>
                   <VoiceNoteWidget onAudioChange={(url) => setVoiceNoteUrl(url)} />
                   <p className="voice-privacy">
                     <CreatorIcon name="lock" size={14} /> Encrypted and heard only by {recipient || "your recipient"}.
@@ -599,18 +598,26 @@ export default function CreateMomentPage() {
                 </div>
               )}
 
-              {/* MESSAGE FORM */}
+              {/* MESSAGE & NOTE FORM (Always present!) */}
               <div className="creator-form creator-message-form">
+                <span className="creator-field-label">
+                  {momentType === "flowers" ? "Florist Card Note" : "The Letter"}
+                </span>
                 <label>
                   <span>A title for this feeling</span>
                   <input onChange={(event) => setTitle(event.target.value)} type="text" value={title} />
                 </label>
                 <label className="message-note-field">
-                  <span>Your message</span>
+                  <span>{momentType === "flowers" ? "Your note" : "Your message"}</span>
                   <textarea
                     maxLength={900}
                     onChange={(event) => setMessage(event.target.value)}
-                    rows={8}
+                    rows={momentType === "flowers" ? 4 : 8}
+                    placeholder={
+                      momentType === "flowers"
+                        ? "A short, sweet note to attach to the flowers..."
+                        : "Write what's on your heart..."
+                    }
                     value={message}
                   />
                   <small>{message.length} / 900</small>
@@ -639,22 +646,131 @@ export default function CreateMomentPage() {
                 feel to open?
               </h1>
               <p className="creator-intro">
-                Choose a world for your words, then add a little ceremony to the reveal.
+                Choose a world for your words, then add ceremony to the reveal.
               </p>
+
+              {/* Living 3D World Environment */}
               <div className="creator-style-section">
-                <span className="creator-field-label">Color story</span>
+                <span className="creator-field-label">Living 3D World Environment</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                  {[
+                    {
+                      id: "crimson",
+                      name: "Crimson Sanctuary",
+                      note: "Romantic candlelit dusk with raining red rose petals",
+                      icon: "🌹",
+                      feature: "Raining Red Petals",
+                    },
+                    {
+                      id: "garden",
+                      name: "Sunlit Tuscan Garden",
+                      note: "Morning sunshine streaming over blooming meadow",
+                      icon: "🌿",
+                      feature: "Sunbeams & Pollen",
+                    },
+                    {
+                      id: "sky",
+                      name: "Celestial Golden Sky",
+                      note: "Sunset heavens & billowing rose-gold clouds",
+                      icon: "☁️",
+                      feature: "Twilight Clouds",
+                    },
+                  ].map((env) => (
+                    <button
+                      key={env.id}
+                      onClick={() => setEnvironment(env.id as CinematicEnvironment)}
+                      className={`p-3.5 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between ${
+                        environment === env.id
+                          ? "bg-[#250d12] border-[#9f3341] text-white shadow-md ring-1 ring-[#9f3341]"
+                          : "bg-[#fbf7f4] border-[#d9c4bf] text-[#4d3632] hover:border-[#b88c85]"
+                      }`}
+                      type="button"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xl">{env.icon}</span>
+                          {environment === env.id && (
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#8b2633] text-white">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <strong className="block text-sm font-serif">{env.name}</strong>
+                        <small className="block text-[11px] opacity-80 mt-1 leading-tight">{env.note}</small>
+                      </div>
+                      <span className="text-[10px] uppercase tracking-wider font-mono opacity-65 mt-3 block">
+                        ✦ {env.feature}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Vintage Stationery Format */}
+              <div className="creator-style-section">
+                <span className="creator-field-label">Vintage Stationery Format</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                  {[
+                    {
+                      id: "envelope",
+                      name: "Vintage Italian Cotton Envelope",
+                      note: "Handmade cotton envelope with deep Bordeaux silk lining, 3D folding V-flap & deckled stationery sliding out",
+                      icon: "✉️",
+                      badge: "Deckled Cotton & Wax Seal",
+                    },
+                    {
+                      id: "scroll",
+                      name: "Royal Rolled Parchment Scroll",
+                      note: "Antique proclamation scroll with dark walnut finials, gold filigree crest & unrolling parchment",
+                      icon: "📜",
+                      badge: "Turned Wood Rods & Ribbon",
+                    },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => setStationeryStyle(item.id as StationeryStyle)}
+                      className={`p-4 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between ${
+                        stationeryStyle === item.id
+                          ? "bg-[#250d12] border-[#9f3341] text-white shadow-md ring-1 ring-[#9f3341]"
+                          : "bg-[#fbf7f4] border-[#d9c4bf] text-[#4d3632] hover:border-[#b88c85]"
+                      }`}
+                      type="button"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-2xl">{item.icon}</span>
+                          {stationeryStyle === item.id && (
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#8b2633] text-white">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <strong className="block text-sm font-serif mb-1">{item.name}</strong>
+                        <small className="block text-[11px] opacity-80 leading-relaxed">{item.note}</small>
+                      </div>
+                      <span className="text-[10px] uppercase tracking-wider font-mono opacity-65 mt-3 block">
+                        ✦ {item.badge}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Color Story */}
+              <div className="creator-style-section">
+                <span className="creator-field-label">Parchment & Light Vibe</span>
                 <div className="theme-options">
                   {(
                     [
-                      ["ivory", "Warm ivory", "Quiet & timeless"],
-                      ["blush", "Soft blush", "Tender & dreamy"],
-                      ["midnight", "After dark", "Intimate & cinematic"],
+                      ["ivory", "Warm ivory", "Quiet & timeless linen"],
+                      ["blush", "Soft blush", "Tender & dreamy vellum"],
+                      ["midnight", "After dark", "Intimate & velvet ruby"],
                     ] as const
                   ).map(([value, label, note]) => (
                     <button
                       className={`${theme === value ? "is-selected" : ""} theme-${value}`}
                       key={value}
-                      onClick={() => setTheme(value)}
+                      onClick={() => setTheme(value as Theme)}
                       type="button"
                     >
                       <i />
@@ -667,10 +783,16 @@ export default function CreateMomentPage() {
                   ))}
                 </div>
               </div>
+
+              {/* The Opening Ceremony */}
               <div className="creator-style-section">
-                <span className="creator-field-label">The opening moment</span>
+                <span className="creator-field-label">The Opening Ceremony</span>
                 <div className="opening-options">
-                  {["A sealed envelope", "A soft fade", "Petals unfolding"].map((option) => (
+                  {[
+                    "The Grand Unfurling",
+                    "A sealed envelope",
+                    "Petals unfolding",
+                  ].map((option) => (
                     <button
                       className={opening === option ? "is-selected" : ""}
                       key={option}
@@ -683,6 +805,8 @@ export default function CreateMomentPage() {
                   ))}
                 </div>
               </div>
+
+              {/* Soundtrack Toggle */}
               <button
                 className={`music-toggle ${music ? "is-on" : ""}`}
                 onClick={() => setMusic((current) => !current)}
@@ -691,8 +815,8 @@ export default function CreateMomentPage() {
                 <span>
                   <CreatorIcon name="music" />
                   <i>
-                    <strong>A little music</strong>
-                    <small>“Clair de lune” · soft piano</small>
+                    <strong>Ambient soundtrack</strong>
+                    <small>{music ? "“Clair de lune” · soft acoustic piano" : "Silent reading"}</small>
                   </i>
                 </span>
                 <b>
@@ -714,11 +838,12 @@ export default function CreateMomentPage() {
                 Your moment is private and saved. Choose how you’d like it to find its way to{" "}
                 {recipient || "them"}.
               </p>
+
               <div className="delivery-options">
                 {[
-                  ["Send a private link", "Share it anywhere, whenever you’re ready."],
+                  ["Send a private link", "Share it anywhere—via WhatsApp, iMessage, or DM."],
                   ["Send it for me", "We’ll deliver a beautiful invitation by email."],
-                  ["Save for a special day", "Choose a date and let anticipation do the rest."],
+                  ["Save for a special day", "Choose a future date and let anticipation do the rest."],
                 ].map(([label, note], index) => (
                   <button
                     className={delivery === label ? "is-selected" : ""}
@@ -735,18 +860,27 @@ export default function CreateMomentPage() {
                   </button>
                 ))}
               </div>
+
               <div className="creator-summary">
                 <div>
                   <span>For</span>
                   <strong>{recipient || "Someone special"}</strong>
                 </div>
                 <div>
-                  <span>Moment</span>
+                  <span>Moment Style</span>
                   <strong>{selectedMoment.title}</strong>
                 </div>
+                {(momentType === "grand" || momentType === "flowers") && (
+                  <div>
+                    <span>Botanical</span>
+                    <strong>{selectedFlower.name}</strong>
+                  </div>
+                )}
                 <div>
-                  <span>Cost</span>
-                  <strong className="text-[#9f3341]">{currentCoinCost > 0 ? `◉ ${currentCoinCost} Coins` : "Included"}</strong>
+                  <span>Coins</span>
+                  <strong className="text-[#9f3341]">
+                    {currentCoinCost > 0 ? `◉ ${currentCoinCost} Coins` : "Included"}
+                  </strong>
                 </div>
               </div>
             </div>
@@ -781,9 +915,19 @@ export default function CreateMomentPage() {
         {/* RIGHT PANEL: FIGMA LIVE PREVIEW STAGE + REALISTIC 3D TOUCH */}
         <aside className={`creator-preview theme-${theme}`}>
           <div className="preview-heading">
-            <span>
-              <i /> Live preview
-            </span>
+            <div className="flex items-center justify-between w-full">
+              <span>
+                <i /> Live preview
+              </span>
+              <button
+                onClick={() => setIsRehearsing(true)}
+                className="director-screening-btn cursor-pointer inline-flex items-center gap-1.5"
+                type="button"
+                title="Experience full-screen cinematic reveal"
+              >
+                <span>⛶ Full-Screen Screening</span>
+              </button>
+            </div>
             <small>
               {relationship} · {occasion}
             </small>
@@ -800,8 +944,8 @@ export default function CreateMomentPage() {
               </div>
               <div className="preview-rule" />
 
-              {/* REALISTIC 3D FLOWER ENGINE (Replaces Figma dummy CSS) */}
-              {momentType === "flowers" && (
+              {/* REALISTIC 3D FLOWER ENGINE (Shown for grand, flowers, or anytime flower is selected) */}
+              {(momentType === "flowers" || momentType === "grand") && (
                 <div className="w-full h-48 my-2 relative">
                   <Realistic3DFlowerCanvas
                     variety={selectedFlower.id}
@@ -812,20 +956,8 @@ export default function CreateMomentPage() {
                 </div>
               )}
 
-              {/* REALISTIC 3D HUG ENGINE */}
-              {momentType === "hug" && (
-                <div className="w-full h-44 my-2 relative">
-                  <Realistic3DHugCanvas
-                    style={activeHugObj[2]}
-                    recipientName={recipient}
-                    senderName="You"
-                    interactive={false}
-                  />
-                </div>
-              )}
-
               {/* VOICE CAPSULE MINI PREVIEW */}
-              {momentType === "voice" && (
+              {(momentType === "voice" || voiceNoteUrl) && (
                 <div className="preview-voice">
                   <button type="button">▶</button>
                   <div>
@@ -840,14 +972,21 @@ export default function CreateMomentPage() {
               <p className="preview-overline">
                 {momentType === "flowers"
                   ? `${selectedFlower.name} · ${selectedVessel}`
-                  : momentType === "hug"
-                  ? selectedHugStyle
                   : selectedMoment.title}
               </p>
               <h2>{title || "Something I’ve been meaning to tell you"}</h2>
               <p className="preview-message">{message || "Your words will appear here, just as you write them."}</p>
               <p className="preview-signoff">{signoff || "With love"}</p>
-              <span className="preview-page-number">01 / 01</span>
+              <div className="mt-4 pt-3 border-t border-[rgba(112,64,60,0.12)] flex items-center justify-between">
+                <span className="preview-page-number">01 / 01</span>
+                <button
+                  onClick={() => setIsRehearsing(true)}
+                  className="px-3 py-1 rounded-full bg-[#8b2633] text-white hover:bg-[#a63342] text-[11px] font-medium cursor-pointer inline-flex items-center gap-1.5 transition-all shadow-sm"
+                  type="button"
+                >
+                  ⛶ Play Full-Screen Reveal
+                </button>
+              </div>
             </article>
           </div>
           <p className="preview-hint">
@@ -855,6 +994,30 @@ export default function CreateMomentPage() {
           </p>
         </aside>
       </div>
+
+      {/* TRUE FULL-SCREEN CINEMATIC DIRECTOR SCREENING */}
+      {isRehearsing && (
+        <div className="fixed inset-0 z-[99999] w-screen h-screen bg-[#140608] overflow-hidden">
+          <ChoreographySequence
+            recipientName={recipient || "Someone special"}
+            senderName={signoff.replace(/^(Always|With love|Yours),\s*/i, "") || "You"}
+            momentType={momentType}
+            flowerVariety={selectedFlower.id}
+            flowerVessel={selectedVessel.startsWith("Fluted") ? "glass-vase" : "wrap"}
+            environment={environment}
+            stationeryStyle={stationeryStyle}
+            title={title}
+            message={message}
+            signoff={signoff}
+            theme={theme}
+            opening={opening}
+            voiceNoteUrl={voiceNoteUrl}
+            music={music}
+            isRehearsal={true}
+            onExitRehearsal={() => setIsRehearsing(false)}
+          />
+        </div>
+      )}
 
       {/* FIGMA COIN STORE MODAL */}
       {coinStoreOpen && (

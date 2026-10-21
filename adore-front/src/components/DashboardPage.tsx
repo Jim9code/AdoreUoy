@@ -23,7 +23,12 @@ type IconName =
   | "hug"
   | "story"
   | "garden"
-  | "cube";
+  | "cube"
+  | "calendar"
+  | "link"
+  | "bell"
+  | "shield"
+  | "profile";
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -105,6 +110,29 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
       <>
         <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
         <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+      </>
+    ),
+    calendar: (
+      <>
+        <rect height="16" rx="1" width="18" x="3" y="5" />
+        <path d="M7 3v4m10-4v4M3 10h18" />
+      </>
+    ),
+    link: (
+      <>
+        <path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" />
+      </>
+    ),
+    bell: (
+      <>
+        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7M10 20h4" />
+      </>
+    ),
+    shield: <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" />,
+    profile: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c.7-5 3.3-7 8-7s7.3 2 8 7" />
       </>
     ),
   };
@@ -510,13 +538,13 @@ const userMomentsList: UserMoment[] = [
   },
 ];
 
-export default function DashboardPage({ initialTab = "home" }: { initialTab?: "home" | "moments" | "garden" } = {}) {
+export default function DashboardPage({ initialTab = "home" }: { initialTab?: "home" | "moments" | "garden" | "settings" } = {}) {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [coinStoreOpen, setCoinStoreOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"home" | "moments" | "garden">(initialTab);
-  const [momentsFilter, setMomentsFilter] = useState<"all" | "sent" | "drafts">("all");
+  const [activeTab, setActiveTab] = useState<"home" | "moments" | "garden" | "settings">(initialTab);
+  const [momentFilter, setMomentFilter] = useState<string>("All");
   const [gardenFilter, setGardenFilter] = useState<"all" | "boutique" | "vault">("all");
   const [selectedMoment, setSelectedMoment] = useState("Write a love letter");
   const [coins, setCoins] = useState<number>(50);
@@ -524,17 +552,39 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
   const [inspectingBloom, setInspectingBloom] = useState<GardenBloom | null>(null);
   const [coinPurchaseSuccess, setCoinPurchaseSuccess] = useState<number | null>(null);
   const [gardenToast, setGardenToast] = useState<string | null>(null);
+  const [copyToast, setCopyToast] = useState<string | null>(null);
+
+  // Settings State (matching Figma)
+  const [profileName, setProfileName] = useState("Alex Morgan");
+  const [email, setEmail] = useState("alex@example.com");
+  const [notifications, setNotifications] = useState(true);
+  const [occasionReminders, setOccasionReminders] = useState(true);
+  const [inspirationUpdates, setInspirationUpdates] = useState(false);
+  const [profileSaveStatus, setProfileSaveStatus] = useState<string | null>(null);
+  const [activeSettingsSection, setActiveSettingsSection] = useState<"profile" | "notifications" | "privacy">("profile");
+
+  const copyMomentLink = (name: string) => {
+    if (typeof window !== "undefined") {
+      const url = `${window.location.origin}/for/${name}`;
+      navigator.clipboard?.writeText(url);
+      setCopyToast(`✨ Private link for ${name} copied to clipboard!`);
+      setTimeout(() => setCopyToast(null), 3000);
+    }
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get("tab");
-      if (tabParam === "moments" || tabParam === "garden" || tabParam === "home") {
-        setActiveTab(tabParam);
+      if (tabParam === "moments" || tabParam === "garden" || tabParam === "home" || tabParam === "settings") {
+        setActiveTab(tabParam as any);
       }
       const filterParam = params.get("filter");
-      if (filterParam === "all" || filterParam === "sent" || filterParam === "drafts") {
-        setMomentsFilter(filterParam);
+      if (filterParam) {
+        const capitalized = filterParam.charAt(0).toUpperCase() + filterParam.slice(1);
+        if (["All", "Sent", "Drafts", "Scheduled"].includes(capitalized)) {
+          setMomentFilter(capitalized);
+        }
       }
 
       const storedCoins = localStorage.getItem("adore_coins");
@@ -675,7 +725,7 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
               onClick={() => setActiveTab("moments")}
               type="button"
             >
-              <Icon name="moments" /> My moments <span>4</span>
+              <Icon name="moments" /> My moments <span>5</span>
             </button>
             <button
               className={activeTab === "garden" ? "is-active" : ""}
@@ -687,16 +737,31 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
           </nav>
         </div>
         <div className="dashboard-sidebar-bottom">
-          <button type="button">
+          <button
+            className={activeTab === "settings" ? "is-active" : ""}
+            onClick={() => setActiveTab("settings")}
+            type="button"
+          >
             <Icon name="settings" /> Settings
           </button>
-          <div className="dashboard-profile">
+          <div
+            className="dashboard-profile cursor-pointer"
+            onClick={() => setActiveTab("settings")}
+            title="Account Settings"
+          >
             <div className="dashboard-avatar">AM</div>
             <div>
-              <strong>Alex Morgan</strong>
-              <span>alex@example.com</span>
+              <strong>{profileName}</strong>
+              <span>{email}</span>
             </div>
-            <button aria-label="Open account menu" type="button">
+            <button
+              aria-label="Open account menu"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveTab("settings");
+              }}
+              type="button"
+            >
               <Icon name="more" />
             </button>
           </div>
@@ -726,7 +791,9 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
                 {activeTab === "garden"
                   ? "Your Living Garden"
                   : activeTab === "moments"
-                  ? "Your Moments Vault"
+                  ? "My Moments"
+                  : activeTab === "settings"
+                  ? "Settings"
                   : "Good evening, Alex."}
               </h1>
             </div>
@@ -800,7 +867,7 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
                     type="button"
                     onClick={() => {
                       setActiveTab("moments");
-                      setMomentsFilter("drafts");
+                      setMomentFilter("Drafts");
                     }}
                   >
                     View all drafts <Icon name="arrow" size={14} />
@@ -883,7 +950,7 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
                     type="button"
                     onClick={() => {
                       setActiveTab("moments");
-                      setMomentsFilter("all");
+                      setMomentFilter("All");
                     }}
                   >
                     See all moments <Icon name="arrow" size={14} />
@@ -933,127 +1000,233 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
             </>
           )}
 
-          {/* TAB 2: MY MOMENTS VAULT (Refined, Editorial & Minimalist) */}
+          {/* TAB 2: MY MOMENTS (Figma Design) */}
           {activeTab === "moments" && (
-            <section className="moments-vault-view animate-fade-in max-w-4xl mx-auto py-6">
-              <div className="flex flex-col sm:flex-row items-start sm:items-baseline justify-between gap-4 mb-6 pb-5 border-b border-[#ebdcd3]">
+            <section className="moments-view">
+              <div className="moments-hero">
                 <div>
-                  <p className="eyebrow">Personal Vault</p>
-                  <h2 className="font-serif text-3xl sm:text-4xl text-[#2b1b1a] tracking-tight mt-1">
-                    All Your Created Moments
+                  <p className="eyebrow">Your archive of affection</p>
+                  <h2>
+                    Every feeling you’ve<br />
+                    turned into <em>something real.</em>
                   </h2>
-                  <p className="text-xs text-[#8c766e] mt-1.5 font-serif italic">
-                    Track delivery status, views, opens, and heartfelt reactions in real time.
-                  </p>
+                  <p>Revisit what you made, see what reached them, or continue a moment still taking shape.</p>
                 </div>
-                {/* Filter buttons */}
-                <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#f4ece4] border border-[#ded0c4]">
-                  {(["all", "sent", "drafts"] as const).map((filter) => {
-                    const count = userMomentsList.filter((m) => {
-                      if (filter === "sent") return m.status !== "draft";
-                      if (filter === "drafts") return m.status === "draft";
-                      return true;
-                    }).length;
-                    return (
-                      <button
-                        key={filter}
-                        type="button"
-                        onClick={() => setMomentsFilter(filter)}
-                        className={`px-3.5 py-1 rounded-full text-xs font-medium capitalize transition-all cursor-pointer ${
-                          momentsFilter === filter
-                            ? "bg-[#2b1b1a] text-white shadow-xs"
-                            : "text-[#7a645d] hover:text-[#2b1b1a]"
-                        }`}
-                      >
-                        {filter === "all" ? `All (${count})` : filter === "sent" ? `Sent (${count})` : `Drafts (${count})`}
-                      </button>
-                    );
-                  })}
+                <div className="moments-hero-stats">
+                  <div>
+                    <strong>5</strong>
+                    <span>Total moments</span>
+                  </div>
+                  <div>
+                    <strong>4</strong>
+                    <span>Opened with love</span>
+                  </div>
+                  <div>
+                    <strong>1</strong>
+                    <span>Private draft</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Clean, Minimalist Editorial Moments List */}
-              <div className="divide-y divide-[#ebdcd3]">
-                {userMomentsList
-                  .filter((m) => {
-                    if (momentsFilter === "sent") return m.status !== "draft";
-                    if (momentsFilter === "drafts") return m.status === "draft";
-                    return true;
-                  })
-                  .map((m) => (
-                    <article
-                      key={m.id}
-                      className="py-5 px-2 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors hover:bg-[#fffcf9]/60 rounded-xl group"
+              <div className="moments-toolbar">
+                <div className="moment-filters">
+                  {["All", "Sent", "Drafts", "Scheduled"].map((filter) => (
+                    <button
+                      className={momentFilter === filter ? "is-active" : ""}
+                      key={filter}
+                      onClick={() => setMomentFilter(filter)}
+                      type="button"
                     >
-                      <div className="flex items-start sm:items-center gap-4 flex-1">
-                        <div className="w-10 h-10 rounded-full bg-[#f5ede5] text-[#714d45] flex items-center justify-center shrink-0 border border-[#e8dacd] group-hover:border-[#9f3341]/40 transition-colors">
-                          <Icon name={m.type === "flower" ? "flower" : "letter"} size={17} />
-                        </div>
-                        <div className="space-y-0.5">
-                          <div className="flex items-baseline gap-2.5">
-                            <h3 className="font-serif text-xl sm:text-2xl text-[#2b1b1a] tracking-tight">
-                              For {m.recipient}
-                            </h3>
-                            {m.status === "draft" ? (
-                              <span className="text-[10px] font-mono text-[#8a726b] px-2 py-0.5 rounded-full bg-[#ede2d8]">
-                                Draft {m.progress ? `· ${m.progress}%` : ""}
-                              </span>
-                            ) : (
-                              <span className="text-[11px] font-serif italic text-[#4a6b47]">
-                                {m.statusText}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-[#8c766e] font-serif italic">
-                            {m.typeLabel}
-                          </p>
-                          <div className="flex items-center gap-2.5 text-[11px] text-[#8c766e] font-mono pt-0.5">
-                            <span>{m.viewsText}</span>
-                            <span className="opacity-40">•</span>
-                            <time>{m.date}</time>
-                            {m.reaction && (
-                              <>
-                                <span className="opacity-40">•</span>
-                                <span className="text-[#9f3341] font-sans font-medium">{m.reaction}</span>
-                              </>
-                            )}
-                          </div>
+                      {filter}
+                      {filter === "All" ? " 5" : filter === "Sent" ? " 4" : filter === "Drafts" ? " 1" : " 0"}
+                    </button>
+                  ))}
+                </div>
+                <button className="primary-button" onClick={() => openCreator()} type="button">
+                  <Icon name="plus" size={15} /> New moment
+                </button>
+              </div>
+
+              <div className="moments-list">
+                {(momentFilter === "Drafts" || momentFilter === "All") && (
+                  <article className="moment-row is-draft">
+                    <div className="moment-row-art moment-art-letter">
+                      <div>
+                        <span>For Nora</span>
+                        <i>Always, A.</i>
+                      </div>
+                    </div>
+                    <div className="moment-row-main">
+                      <span className="moment-status status-draft">Private draft</span>
+                      <h3>The ordinary feels different with you</h3>
+                      <p>Love letter · For Nora</p>
+                      <small>Last edited yesterday at 9:42 PM</small>
+                    </div>
+                    <div className="moment-row-response">
+                      <span>72%</span>
+                      <small>Complete</small>
+                      <div>
+                        <i />
+                      </div>
+                    </div>
+                    <div className="moment-row-actions">
+                      <button onClick={() => router.push("/create?type=letter")} type="button">
+                        <Icon name="edit" size={15} /> Continue
+                      </button>
+                      <button aria-label="More options" type="button">
+                        <Icon name="more" />
+                      </button>
+                    </div>
+                  </article>
+                )}
+
+                {momentFilter !== "Drafts" && momentFilter !== "Scheduled" && (
+                  <>
+                    <article className="moment-row">
+                      <div className="moment-row-art moment-art-flowers">
+                        <div className="tiny-bouquet">
+                          <i />
+                          <i />
+                          <i />
+                          <span />
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-                        {m.status === "draft" ? (
-                          <button
-                            type="button"
-                            onClick={() => router.push("/create?type=letter")}
-                            className="primary-button text-xs py-1.5 px-4 cursor-pointer"
-                          >
-                            Continue Editing
-                          </button>
-                        ) : (
-                          <>
-                            <Link
-                              href={`/for/${m.linkSlug}`}
-                              target="_blank"
-                              className="px-3.5 py-1.5 rounded-full text-xs text-[#715953] hover:text-[#2b1b1a] hover:bg-[#ede1d7]/50 transition-colors inline-flex items-center gap-1 font-medium"
-                            >
-                              Preview ↗
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                navigator.clipboard?.writeText(`https://adoreuoy.com/for/${m.linkSlug}`);
-                                alert(`Copied link for ${m.recipient}!`);
-                              }}
-                              className="px-3.5 py-1.5 rounded-full border border-[#d6c4b8] text-xs text-[#523d38] hover:border-[#9f3341] hover:text-[#9f3341] transition-all cursor-pointer font-medium"
-                            >
-                              Copy Link
-                            </button>
-                          </>
-                        )}
+                      <div className="moment-row-main">
+                        <span className="moment-status status-opened">Opened with love</span>
+                        <h3>These will never wilt on you</h3>
+                        <p>Scarlet roses · For Jamie</p>
+                        <small>Sent February 14, 2026</small>
+                      </div>
+                      <div className="moment-row-response">
+                        <strong>
+                          <Icon name="eye" size={14} /> 4 views
+                        </strong>
+                        <small>Last opened 2 days ago</small>
+                      </div>
+                      <div className="moment-row-actions">
+                        <button onClick={() => router.push("/for/jamie")} type="button">
+                          <Icon name="eye" size={15} /> Preview
+                        </button>
+                        <button
+                          aria-label="Copy link for Jamie's roses"
+                          onClick={() => copyMomentLink("jamie")}
+                          type="button"
+                          title="Copy moment link"
+                        >
+                          <Icon name="link" size={15} />
+                        </button>
                       </div>
                     </article>
-                  ))}
+
+                    <article className="moment-row">
+                      <div className="moment-row-art moment-art-letter">
+                        <div>
+                          <span>For Mom</span>
+                          <i>Forever, A.</i>
+                        </div>
+                      </div>
+                      <div className="moment-row-main">
+                        <span className="moment-status status-delivered">Delivered</span>
+                        <h3>A little closeness, wherever you are</h3>
+                        <p>Poetic note · For Mom</p>
+                        <small>Sent February 2, 2026</small>
+                      </div>
+                      <div className="moment-row-response">
+                        <strong>
+                          <Icon name="eye" size={14} /> 1 view
+                        </strong>
+                        <small>Opened February 2</small>
+                      </div>
+                      <div className="moment-row-actions">
+                        <button onClick={() => copyMomentLink("mom")} type="button">
+                          <Icon name="link" size={15} /> Copy link
+                        </button>
+                        <button aria-label="More options" type="button">
+                          <Icon name="more" />
+                        </button>
+                      </div>
+                    </article>
+
+                    <article className="moment-row">
+                      <div className="moment-row-art moment-art-flowers">
+                        <div className="tiny-bouquet">
+                          <i />
+                          <i />
+                          <i />
+                          <span />
+                        </div>
+                      </div>
+                      <div className="moment-row-main">
+                        <span className="moment-status status-opened">Opened with love</span>
+                        <h3>For every night you made feel less dark</h3>
+                        <p>Velvet Black Baccara · For Nora</p>
+                        <small>Sent February 8, 2026</small>
+                      </div>
+                      <div className="moment-row-response">
+                        <strong>
+                          <Icon name="eye" size={14} /> 7 views
+                        </strong>
+                        <small>Preserved in Garden</small>
+                      </div>
+                      <div className="moment-row-actions">
+                        <button onClick={() => router.push("/for/nora")} type="button">
+                          <Icon name="eye" size={15} /> Preview
+                        </button>
+                        <button
+                          aria-label="Copy link for Nora's keepsake"
+                          onClick={() => copyMomentLink("nora")}
+                          type="button"
+                          title="Copy moment link"
+                        >
+                          <Icon name="link" size={15} />
+                        </button>
+                      </div>
+                    </article>
+
+                    <article className="moment-row">
+                      <div className="moment-row-art moment-art-voice">
+                        <div className="tiny-wave">
+                          {Array.from({ length: 14 }).map((_, index) => (
+                            <i key={index} />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="moment-row-main">
+                        <span className="moment-status status-opened">Opened with love</span>
+                        <h3>Close your eyes and listen</h3>
+                        <p>Voice capsule · For Maya</p>
+                        <small>Sent January 19, 2026</small>
+                      </div>
+                      <div className="moment-row-response">
+                        <strong>
+                          <Icon name="eye" size={14} /> 6 views
+                        </strong>
+                        <small>Last opened yesterday</small>
+                      </div>
+                      <div className="moment-row-actions">
+                        <button onClick={() => router.push("/for/maya")} type="button">
+                          <Icon name="eye" size={15} /> Preview
+                        </button>
+                        <button
+                          aria-label="Copy link for Maya's capsule"
+                          onClick={() => copyMomentLink("maya")}
+                          type="button"
+                          title="Copy moment link"
+                        >
+                          <Icon name="link" size={15} />
+                        </button>
+                      </div>
+                    </article>
+                  </>
+                )}
+
+                {momentFilter === "Scheduled" && (
+                  <div className="moments-empty">
+                    <Icon name="calendar" size={25} />
+                    <h3>Nothing waiting on the calendar.</h3>
+                    <p>Moments you schedule for a future date will appear here.</p>
+                  </div>
+                )}
               </div>
             </section>
           )}
@@ -1222,6 +1395,224 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
                       </div>
                     </article>
                   ))}
+              </div>
+            </section>
+          )}
+
+          {/* TAB 4: SETTINGS (Figma Design) */}
+          {activeTab === "settings" && (
+            <section className="settings-view">
+              <div className="settings-intro">
+                <p className="eyebrow">Your little corner</p>
+                <h2>
+                  Make AdoreUoy<br />
+                  <em>feel like yours.</em>
+                </h2>
+                <p>Manage your profile, thoughtful reminders, privacy, and the details behind every moment you send.</p>
+              </div>
+
+              <div className="settings-layout">
+                <nav aria-label="Settings sections" className="settings-nav">
+                  <a
+                    href="#profile"
+                    className={activeSettingsSection === "profile" ? "is-active" : ""}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setActiveSettingsSection("profile");
+                      document.getElementById("profile")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    <Icon name="profile" /> Profile <Icon name="arrow" size={13} />
+                  </a>
+                  <a
+                    href="#notifications"
+                    className={activeSettingsSection === "notifications" ? "is-active" : ""}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setActiveSettingsSection("notifications");
+                      document.getElementById("notifications")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    <Icon name="bell" /> Notifications <Icon name="arrow" size={13} />
+                  </a>
+                  <a
+                    href="#privacy"
+                    className={activeSettingsSection === "privacy" ? "is-active" : ""}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setActiveSettingsSection("privacy");
+                      document.getElementById("privacy")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    <Icon name="shield" /> Privacy <Icon name="arrow" size={13} />
+                  </a>
+                </nav>
+
+                <div className="settings-panels">
+                  <section className="settings-card" id="profile">
+                    <div className="settings-card-heading">
+                      <div>
+                        <p className="eyebrow">01 · Personal details</p>
+                        <h3>Your profile</h3>
+                        <p>The name and email connected to your private collection.</p>
+                      </div>
+                      <div className="settings-avatar">
+                        AM
+                        <span>Change</span>
+                      </div>
+                    </div>
+                    <div className="settings-form-row">
+                      <label>
+                        <span>Your name</span>
+                        <input
+                          onChange={(event) => setProfileName(event.target.value)}
+                          value={profileName}
+                        />
+                      </label>
+                      <label>
+                        <span>Email address</span>
+                        <input
+                          onChange={(event) => setEmail(event.target.value)}
+                          type="email"
+                          value={email}
+                        />
+                      </label>
+                    </div>
+                    <div className="settings-card-footer">
+                      <span>{profileSaveStatus || "Last updated February 18"}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileSaveStatus("✨ Changes saved successfully");
+                          setCopyToast("✨ Profile settings saved successfully!");
+                          setTimeout(() => {
+                            setProfileSaveStatus(null);
+                            setCopyToast(null);
+                          }, 3500);
+                        }}
+                      >
+                        Save changes
+                      </button>
+                    </div>
+                  </section>
+
+                  <section className="settings-card" id="notifications">
+                    <div className="settings-card-heading">
+                      <div>
+                        <p className="eyebrow">02 · Gentle reminders</p>
+                        <h3>Notifications</h3>
+                        <p>Choose the moments when you’d like us to quietly tap your shoulder.</p>
+                      </div>
+                    </div>
+                    <div className="settings-toggles">
+                      <button
+                        className={notifications ? "is-on" : ""}
+                        onClick={() => {
+                          const nextVal = !notifications;
+                          setNotifications(nextVal);
+                          setCopyToast(nextVal ? "Moment activity alerts enabled." : "Moment activity alerts muted.");
+                          setTimeout(() => setCopyToast(null), 2500);
+                        }}
+                        type="button"
+                      >
+                        <span>
+                          <strong>Moment activity</strong>
+                          <small>Know when someone opens, saves, or responds to your moment.</small>
+                        </span>
+                        <i><b /></i>
+                      </button>
+                      <button
+                        className={occasionReminders ? "is-on" : ""}
+                        onClick={() => {
+                          const nextVal = !occasionReminders;
+                          setOccasionReminders(nextVal);
+                          setCopyToast(nextVal ? "Meaningful date reminders enabled." : "Meaningful date reminders muted.");
+                          setTimeout(() => setCopyToast(null), 2500);
+                        }}
+                        type="button"
+                      >
+                        <span>
+                          <strong>Meaningful dates</strong>
+                          <small>A gentle reminder before birthdays and anniversaries you care about.</small>
+                        </span>
+                        <i><b /></i>
+                      </button>
+                      <button
+                        className={inspirationUpdates ? "is-on" : ""}
+                        onClick={() => {
+                          const nextVal = !inspirationUpdates;
+                          setInspirationUpdates(nextVal);
+                          setCopyToast(nextVal ? "Inspiration notes enabled." : "Inspiration notes muted.");
+                          setTimeout(() => setCopyToast(null), 2500);
+                        }}
+                        type="button"
+                      >
+                        <span>
+                          <strong>New inspiration</strong>
+                          <small>Occasional notes about new ways to make someone feel loved.</small>
+                        </span>
+                        <i><b /></i>
+                      </button>
+                    </div>
+                  </section>
+
+                  <section className="settings-card" id="privacy">
+                    <div className="settings-card-heading">
+                      <div>
+                        <p className="eyebrow">03 · Just between you</p>
+                        <h3>Privacy & security</h3>
+                        <p>Your words and recordings are private by design.</p>
+                      </div>
+                      <span className="privacy-seal">
+                        <Icon name="shield" size={22} />
+                      </span>
+                    </div>
+                    <div className="privacy-rows">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCopyToast("Password reset link sent to " + email);
+                          setTimeout(() => setCopyToast(null), 3500);
+                        }}
+                      >
+                        <span>
+                          <strong>Change password</strong>
+                          <small>Last changed 3 months ago</small>
+                        </span>
+                        <Icon name="arrow" size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCopyToast("Preparing your private archive download...");
+                          setTimeout(() => setCopyToast(null), 3500);
+                        }}
+                      >
+                        <span>
+                          <strong>Download your moments</strong>
+                          <small>Receive a private archive of everything you’ve made.</small>
+                        </span>
+                        <Icon name="arrow" size={15} />
+                      </button>
+                      <button
+                        className="danger-row"
+                        type="button"
+                        onClick={() => {
+                          if (confirm("Are you sure you want to permanently delete your account and moments?")) {
+                            setCopyToast("Account deletion request submitted.");
+                            setTimeout(() => setCopyToast(null), 3500);
+                          }
+                        }}
+                      >
+                        <span>
+                          <strong>Delete account</strong>
+                          <small>Permanently remove your account and private data.</small>
+                        </span>
+                        <Icon name="arrow" size={15} />
+                      </button>
+                    </div>
+                  </section>
+                </div>
               </div>
             </section>
           )}
@@ -1485,6 +1876,14 @@ export default function DashboardPage({ initialTab = "home" }: { initialTab?: "h
             </div>
             <p className="coin-modal-foot">Secure one-time payment · No subscriptions · Coins never expire</p>
           </section>
+        </div>
+      )}
+
+      {/* FLOATING ACTION TOAST */}
+      {copyToast && (
+        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-[#2a1c1b] text-[#fdf6f0] text-xs font-serif shadow-2xl border border-[#9f3341]/35 animate-fade-in flex items-center gap-2.5">
+          <span className="text-[#e29399]">✦</span>
+          <span>{copyToast}</span>
         </div>
       )}
     </main>
